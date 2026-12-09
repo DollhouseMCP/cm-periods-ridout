@@ -43,9 +43,11 @@ theorem cheap_label_card {m K : ℕ} {w0 A H : ℝ} {w : Fin m → ℝ}
     fun t => (t.1.1, t.1.2.1, t.1.2.2.1, ⟨t.1.2.2.2.val, (mem_realWeightedSimplex hw).2 t.2⟩)
   have hf : Function.Injective f := by
     intro t s h
-    apply Subtype.ext
-    exact Prod.ext (congrArg Prod.fst h) (Prod.ext (congrArg (fun z => z.2.1) h)
-      (Prod.ext (congrArg (fun z => z.2.2.1) h) (Subtype.ext (congrArg (fun z => z.2.2.2.val) h))))
+    have hcenter := congrArg Prod.fst h
+    have hpoleX := congrArg (fun z => z.2.1) h
+    have hpoleT := congrArg (fun z => z.2.2.1) h
+    have htag := congrArg (fun z => z.2.2.2.val) h
+    exact Subtype.ext (Prod.ext hcenter (Prod.ext hpoleX (Prod.ext hpoleT (Subtype.ext htag))))
   convert Fintype.card_le_of_injective f hf using 1
   simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_coe]
   ring

@@ -6,6 +6,8 @@ Source and toolchain
   36548875f87c131ab2d57593c11ad2f96c11d76026d681cf039a36fb74dbb624
   The archive comparison and upstream verifier passed. The manifest covered
   1,968 files. The source guard passed after compilation began.
+  The separately written one-line Lean version pin is the only tracked
+  content with the same bytes as an archived file.
   Lean leanprover/lean4:v4.34.1
   Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
   All nine Git dependency revisions match the fetched manifest.
@@ -20,6 +22,7 @@ Checked local modules
   FinitePrimes
   OriginExpansion
   Profiles
+  RationalScaling
   Selection
 
 Lean's component-only dependency checks reported exactly
@@ -36,9 +39,15 @@ Pinned local kernel tools built successfully.
   lean4export 076e8e57707e813375e8f9da8bf989799ace9680
   nanoda_lib 7aa17cf6d5aca6a298db935f5a317076db2d1e25
 
+Component-only local replay
+  lean4export exit 0
+  Export SHA-256 edf9cef52273c7a5eb99f7ea68a902b53df18278fe7c1faabc22a4f6706b9afa
+  Nanoda checked 19,766 declarations with no errors and exited 0.
+  The replay covered the transitive closure of the six declarations above.
+
 The full local build, endpoint axiom reports, Controls.lean, and endpoint
-Nanoda replay are pending. A separate local export of the six components
-was started. The Lean builds and kernel commands ran under taskpolicy -b.
+Nanoda replay are pending. The Lean builds and kernel commands ran under
+taskpolicy -b.
 
 Classical inputs carried explicitly by the endpoint statements
   An oriented full period lattice with the normalized Weierstrass invariants.

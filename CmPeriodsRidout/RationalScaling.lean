@@ -65,7 +65,10 @@ private theorem ridout_of_int_div {x : ℝ} (hx : RidoutBound x)
           ((q : ℝ) ^ (-(ε / 2)) * (q : ℝ) ^ (-(2 + ε / 2))) =
         (q : ℝ) ^ (-(ε / 2)) * ((smoothPart S p.natAbs : ℝ) *
           (smoothPart S q : ℝ) * (q : ℝ) ^ (-(2 + ε / 2))) by ring]
-      exact mul_lt_mul_of_pos_right (hsmall q ((le_max_right _ _).trans hq)) (by positivity)
+      have hpS : 0 < (smoothPart S p.natAbs : ℝ) := by exact_mod_cast smoothPart_pos S p.natAbs
+      have hqS : 0 < (smoothPart S q : ℝ) := by exact_mod_cast smoothPart_pos S q
+      exact mul_lt_mul_of_pos_right (hsmall q ((le_max_right _ _).trans hq))
+        (mul_pos (mul_pos hpS hqS) (Real.rpow_pos_of_pos hqR _))
     _ ≤ c * (((smoothPart S b : ℝ) * (smoothPart S p.natAbs : ℝ)) *
         ((smoothPart S A : ℝ) * (smoothPart S q : ℝ)) *
         ((A : ℝ) ^ (-(2 + ε / 2)) * (q : ℝ) ^ (-(2 + ε / 2)))) := by

@@ -190,12 +190,8 @@ theorem no_unbounded_twosided_profile
   have hUpper' : Real.log ‖(fullSelectedMinor A B a s.B w H
       (centers d s.B s.N s.square p q) sel).det‖ / (rowCount s q H * H) ≤
       an + e H + max (-collisionRate s q H) (-ν * (A' - mean s q H)) := by
-    convert hUpper using 1
-    simp only [an, c, b, C, e, remainder, A', collisionRate, tagCount, collisionConstant,
-      MatrixCounting.lowIndexCount, rowCount]
-    congr 1
-    congr 1
-    ring
+    simpa only [an, c, b, C, e, remainder, A', η, collisionRate, tagCount, collisionConstant,
+      MatrixCounting.lowIndexCount, rowCount, neg_mul, neg_div] using hUpper
   obtain ⟨hm0, hm⟩ := mean_bounds s q hq H hHR
   change ac + an + e H < (ν + U) * (A' - (s.B.theta : ℝ)) - (1 - (s.B.theta : ℝ)) at hgapH
   change 0 < collisionRate s q H - (1 + (ac + an) + e H) at hcolH
