@@ -25,9 +25,12 @@ Checked local modules
   LegendreIntegral
   OriginEntry
   OriginExpansion
+  OriginLower
+  OriginMinor
   Parameters
   Profiles
   RationalScaling
+  Ridout
   Selection
 
 Lean's component-only dependency checks reported exactly
@@ -58,7 +61,14 @@ quadratic-order entry to the exact grade-cleared upstream entry.
 LabelledMinor compiled both determinant divisibility expansions and the
 exact total-grade scaling identity for bounded origin index data.
 The adapters to the upstream coefficient matrix and the two-sided
-arithmetic lower-bound proof passed isolated strict Lean elaboration.
+arithmetic lower-bound proof passed the targeted strict Lake build.
+  taskpolicy -b lake build CmPeriodsRidout.OriginLower
+  Lake exit 0 (5,625 jobs).
+The full two-sided contradiction on the same upstream minor passed the
+targeted strict Lake build. The analytic bound uses the actual exponent
+nu >= 0. The geometry uses nu plus the sum of the prime valuation rates.
+  taskpolicy -b lake build CmPeriodsRidout.Ridout
+  Lake exit 0 (5,913 jobs).
 
 Local determinant and integral replay
   CmPeriodsRidout.labelled_denominator_power_dvd

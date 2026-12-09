@@ -17,6 +17,10 @@ Weierstrass invariants, membership of the real differential period,
 a lattice-preserving CM scalar outside the integers, and nonvanishing of the
 derivative of the full-lattice theta multiplier at zero.
 
+The proof uses the same selected origin minor for both determinant bounds.
+The analytic bound uses the actual displacement exponent `ν ≥ 0`. The
+geometry uses `ν` plus the sum of the numerator and denominator valuation rates.
+
 ## Statements
 
 For each finite set of rational primes `S` and each `ε > 0`, the intended

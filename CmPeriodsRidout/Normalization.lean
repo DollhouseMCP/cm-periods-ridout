@@ -45,8 +45,15 @@ private theorem rational_period_ridout
   have hB : (integralB A B : ℂ) = (D : ℂ) ^ 6 * (B : ℂ) := by exact_mod_cast integralB_eq A B
   have hL' : 0 < (ratio L').im := by dsimp only [L']; rwa [ratio_scale]
   have hn := (EllipticCMNormalization.normalized_invariants_iff L (s : ℂ) hsC
-    (integralA A B) (integralB A B)).mpr ⟨by rw [hg2, hA]; push_cast [s]; field_simp,
-      by rw [hg3, hB]; push_cast [s]; field_simp⟩
+    (integralA A B) (integralB A B)).mpr ⟨by
+      rw [hg2, hA]
+      dsimp only [s]
+      push_cast
+      field_simp, by
+      rw [hg3, hB]
+      dsimp only [s]
+      push_cast
+      field_simp⟩
   have ht := (simple_zero_scale_iff L hL (s : ℂ) hsC).mpr hsimple
   have hCM' := (preservesLattice_scale_iff L (s : ℂ) hsC α).mpr hCM
   have hα := EllipticCMPaperNormalization.noninteger_lattice_multiplier_nonreal L α hCM hnonint
@@ -77,9 +84,11 @@ theorem paper_period_ridout (W : WeierstrassCurve ℚ) [W.IsElliptic]
   have hrC : (r : ℂ) ≠ 0 := by exact_mod_cast hr
   let y := x / (r : ℝ)
   have he : (r : ℝ) * y = x := by dsimp [y]; field_simp
+  have heC : (r : ℂ) * (y : ℂ) = (x : ℂ) := by
+    simpa only [Complex.ofReal_mul, Complex.ofReal_ratCast] using congrArg Complex.ofReal he
   have hy : (y : ℂ) ∈ L.lattice := by
     apply (mul_mem_scale_lattice L (r : ℂ) hrC (y : ℂ)).mp
-    rw [← Complex.ofReal_ratCast, ← Complex.ofReal_mul, he]
+    rw [heC]
     exact hperiod
   have h := (rational_period_ridout L hL (W.toShortNF • W).a₄ (W.toShortNF • W).a₆
     hg2 hg3 hsimple (EllipticCMPaperNormalization.short_discriminant_ne_zero W) α hCM hnonint

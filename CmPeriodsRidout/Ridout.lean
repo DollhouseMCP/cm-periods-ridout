@@ -9,7 +9,7 @@ noncomputable section
 namespace CmPeriodsRidout
 
 open Filter QuadraticPi OAI.PiExponent SeparatedWeightPA
-open LemniscateDataConstruction LemniscateAnalyticRemainder
+open LemniscateDataConstruction LemniscateExponentConditional LemniscateAnalyticRemainder
 open EllipticOriginQuarticCoefficientMatrix EllipticOriginQuarticLogDeterminant
 open EllipticOriginQuarticArithmeticBound EllipticCMGridSpecialization FinitePrimes
 open scoped BigOperators Topology
@@ -168,7 +168,12 @@ theorem no_unbounded_twosided_profile
     (fun j => ⟨lambda d s.B s.N s.square j, lambda_mem d s.B s.N s.square j⟩)
     Pq Pp u hdisj hprime hu p q hq (fun b hb i => (hpq i).2.2.2.1 b hb)
     (fun b hb i => (hpq i).2.2.2.2 b hb) X H hX0 hH (fun i => (hw i).le)
-    (actual_row_card s q H) (actual_row_mean s q H) hcardq hcardp S sel (htrunc ▸ hdet)
+    (actual_row_card s q H) (actual_row_mean s q H) hcardq hcardp S sel (by
+      have ht := hdet
+      rw [htrunc] at ht
+      exact ht)
+  change _ ≤ Real.log ‖(selectedMinor A B a s.B w H S T
+    (centers d s.B s.N s.square p q) sel).det‖ / (rowCount s q H * H) at hLower
   rw [← htrunc] at hLower
   have hUpper := upper s.B w (MatrixCounting.rationalLogWeights_pos q hq) H hH
     (centers d s.B s.N s.square p q) (gamma d x s.B s.N s.square)
@@ -177,11 +182,10 @@ theorem no_unbounded_twosided_profile
     (fun i => by simpa only [w, MatrixCounting.rationalLogWeights_cast] using (hw i).le)
     s.P.A_pos.le s.P.eta_pos.le (grid_radius d x s.B s.N s.square)
     (grid_displacement d x ν hν s.B s.N s.square p q hq (fun i => (hpq i).2.2.1)) hdet
-  have hc := actual_row_card s q H
-  change (Fintype.card (EllipticOriginQuarticCoefficientMatrix.Row s.B w H) : ℝ) = _ at hc
   have hcard : Fintype.card (EllipticOriginQuarticCoefficientMatrix.Row s.B w H) =
       Fintype.card (LemniscateExponentConditional.Row s q H) := by
-    change (_ : ℝ) = _ at hc
+    have hc := actual_row_card s q H
+    change (Fintype.card _ : ℝ) = (Fintype.card _ : ℝ) at hc
     exact_mod_cast hc
   rw [hcard] at hUpper
   simp only [w, MatrixCounting.rationalLogWeights_cast, actual_row_mean] at hUpper
