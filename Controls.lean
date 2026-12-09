@@ -100,11 +100,13 @@ example
 example
     (L : PeriodPair) (hL : 0 < (ratio L).im) (hg2 : L.g₂ = 4) (hg3 : L.g₃ = 0)
     (hCM : PreservesLattice L Complex.I) (hsimple : deriv (multiplier L) 0 ≠ 0)
-    (hperiod : (Lemniscate.Omega : ℂ) ∈ L.lattice)
-    (hK : ellipticKHalf = scaledLemniscatePeriod) :
+    (hperiod : (Lemniscate.Omega : ℂ) ∈ L.lattice) :
     irrationalityExponent ellipticKHalf = 2 ∧
       ReducedRidoutBound ellipticKHalf ∧ RidoutBound ellipticKHalf ∧ SUnitRidoutBound ellipticKHalf ∧
       (∀ b : ℕ, 2 ≤ b → FixedBaseLowerBound ellipticKHalf b ∧ fixedBaseExponent ellipticKHalf b = 1) :=
-  elliptic_k_ridout L hL hg2 hg3 hCM hsimple hperiod hK
+  elliptic_k_ridout L hL hg2 hg3 hCM hsimple hperiod
+
+example : ellipticKHalf = scaledLemniscatePeriod :=
+  ellipticKHalf_eq_scaledLemniscatePeriod
 
 end CmPeriodsRidout

@@ -1,5 +1,5 @@
 CM periods pilot local validation
-Status PARTIAL — the seven CM and pilot endpoints are pending full verification.
+Status PARTIAL. Full CM and pilot endpoint verification is pending.
 
 Source and toolchain
   arXiv 2610.31112v1 source SHA-256
@@ -20,7 +20,10 @@ Checked local modules
   Bounds
   Determinant
   FinitePrimes
+  Labels
+  LegendreIntegral
   OriginExpansion
+  Parameters
   Profiles
   RationalScaling
   Selection
@@ -45,6 +48,9 @@ Component-only local replay
   Nanoda checked 19,766 declarations with no errors and exited 0.
   The replay covered the transitive closure of the six declarations above.
 
+LegendreIntegral compiled with warningAsError enabled. It proves
+the equality between K(1/sqrt(2)) and Omega/sqrt(2) directly.
+
 The full local build, endpoint axiom reports, Controls.lean, and endpoint
 Nanoda replay are pending. The Lean builds and kernel commands ran under
 taskpolicy -b.
@@ -54,5 +60,4 @@ Classical inputs carried explicitly by the endpoint statements
   Membership of a nonzero real period for the specified rational differential.
   A noninteger scalar preserving the full lattice, or the concrete CM action.
   Nonvanishing of the derivative of the lattice theta multiplier at zero.
-  The Legendre-integral wrapper additionally takes the equality between
-  K(1/sqrt(2)) and the scaled integral-defined lemniscate period.
+  The Legendre-integral wrapper uses a separate Lean proof of the integral identity.

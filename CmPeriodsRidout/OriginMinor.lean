@@ -23,10 +23,10 @@ abbrev taylor {G : BaseData} {w : Fin G.m → ℚ} {H : ℕ}
     (r : Row G w H) : ℕ := r.2.val 0
 
 def clearedMinor (A B a : ℤ) (d : ℕ) {G : BaseData} {w : Fin G.m → ℚ} {H : ℕ}
-    (S : ℕ) (T : Fin G.m → ℕ) (λj : Fin G.K → Order d)
+    (S : ℕ) (T : Fin G.m → ℕ) (gridMultiplier : Fin G.K → Order d)
     (p : Fin G.m → ℤ) (q : Fin G.m → ℕ) (sel : Row G w H → Column G w H) :
     Matrix (Row G w H) (Row G w H) (Order d) :=
-  fun r c => originClearedEntry A B a d S T (λj r.1) p q (taylor r)
+  fun r c => originClearedEntry A B a d S T (gridMultiplier r.1) p q (taylor r)
     (poleX (sel c)) (poleT (sel c)) (beta r) (alpha (sel c))
 
 private theorem source_pole_bound {G : BaseData} {w : Fin G.m → ℚ}
@@ -83,16 +83,16 @@ private theorem sum_label_extension {I J R : Type*} [Fintype I] [Fintype J] [Add
 injective assignment gives a prime-power factor of the cleared determinant. -/
 theorem denominator_power_dvd (A B a : ℤ) (d : ℕ) {G : BaseData}
     {w : Fin G.m → ℚ} (hw : ∀ i, 0 < w i) {H : ℕ}
-    (S : ℕ) (T : Fin G.m → ℕ) (λj : Fin G.K → Order d)
+    (S : ℕ) (T : Fin G.m → ℕ) (gridMultiplier : Fin G.K → Order d)
     (p : Fin G.m → ℤ) (q u n : Fin G.m → ℕ) (base L : ℕ)
     (hq : ∀ i, q i = base ^ n i * u i) (sel : Row G w H → Column G w H)
     (hL : ∀ f : Row G w H → Label G.K (G.w0 : ℝ) (weights w) H,
       Function.Injective f → (∀ r i, beta r i ≤ (f r).2.2.2.val i) →
       L ≤ ∑ r, exponent n (beta r) (f r).2.2.2.val) :
-    (base : Order d) ^ L ∣ (clearedMinor A B a d S T λj p q sel).det := by
+    (base : Order d) ^ L ∣ (clearedMinor A B a d S T gridMultiplier p q sel).det := by
   classical
   let J := Label G.K (G.w0 : ℝ) (weights w) H
-  let z (j : Fin G.K) := originCenter T (λj j) p
+  let z (j : Fin G.K) := originCenter T (gridMultiplier j) p
   let g (i : Fin G.m) := Polynomial.C (u i : Order d) * originLog A B a d (T i)
   let C (r : Row G w H) (t : J) : Order d :=
     if t.1 = r.1 then
@@ -103,7 +103,7 @@ theorem denominator_power_dvd (A B a : ℤ) (d : ℕ) {G : BaseData}
         (∀ i, t.2.2.2.val i ≤ alpha (sel c) i) then
       centerCoeff (z t.1) t.2.2.2.val (alpha (sel c))
     else 0
-  have hM : clearedMinor A B a d S T λj p q sel =
+  have hM : clearedMinor A B a d S T gridMultiplier p q sel =
       fun r => ∑ t : J, ((base : Order d) ^ exponent n (beta r) t.2.2.2.val * C r t) • V t := by
     ext r c
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, clearedMinor, originClearedEntry]
@@ -131,10 +131,11 @@ theorem denominator_power_dvd (A B a : ℤ) (d : ℕ) {G : BaseData}
             (Prod.ext (Fin.ext hs.2.1.symm) (Subtype.ext rfl)))
         · simp [V, hs]
       · simp [C, hj]
-    convert sum_label_extension f hf _ hz using 1
+    rw [← sum_label_extension f hf _ hz]
     apply Finset.sum_congr rfl
     intro τ _
-    simp [C, V, f, additiveTag, z, Nat.le_of_lt_succ (Fin.isLt _)]
+    have hτ (i : Fin G.m) : (τ i : ℕ) ≤ alpha (sel c) i := Nat.le_of_lt_succ (τ i).isLt
+    simp [C, V, f, additiveTag, z, hτ]
   rw [hM]
   apply supported_power_dvd_det _ _ _ C V
   intro f hf hs
@@ -152,16 +153,16 @@ theorem denominator_power_dvd (A B a : ℤ) (d : ℕ) {G : BaseData}
 center belongs to the row factor in this expansion. -/
 theorem numerator_power_dvd (A B a : ℤ) (d : ℕ) {G : BaseData}
     {w : Fin G.m → ℚ} (hw : ∀ i, 0 < w i) {H : ℕ}
-    (S : ℕ) (T : Fin G.m → ℕ) (λj : Fin G.K → Order d)
+    (S : ℕ) (T : Fin G.m → ℕ) (gridMultiplier : Fin G.K → Order d)
     (p u : Fin G.m → ℤ) (q n : Fin G.m → ℕ) (base L : ℕ)
     (hp : ∀ i, p i = (base : ℤ) ^ n i * u i) (sel : Row G w H → Column G w H)
     (hL : ∀ f : Row G w H → NumeratorLabel (G.v0 : ℝ) (weights w) H,
       Function.Injective f → (∀ r i, beta r i ≤ (f r).2.val i) →
       L ≤ ∑ r, exponent n (beta r) (f r).2.val) :
-    (base : Order d) ^ L ∣ (clearedMinor A B a d S T λj p q sel).det := by
+    (base : Order d) ^ L ∣ (clearedMinor A B a d S T gridMultiplier p q sel).det := by
   classical
   let J := NumeratorLabel (G.v0 : ℝ) (weights w) H
-  let z (j : Fin G.K) := originCenter T (λj j) u
+  let z (j : Fin G.K) := originCenter T (gridMultiplier j) u
   let g (i : Fin G.m) := Polynomial.C (q i : Order d) * originLog A B a d (T i)
   let C (r : Row G w H) (t : J) : Order d :=
     if (t.1 : ℕ) = taylor r then centerCoeff (z r.1) (beta r) t.2.val else 0
@@ -170,11 +171,11 @@ theorem numerator_power_dvd (A B a : ℤ) (d : ℕ) {G : BaseData}
       logCoeff (originBase A B a d S (poleX (sel c)) (poleT (sel c))) g
         t.1 t.2.val (alpha (sel c))
     else 0
-  have hM : clearedMinor A B a d S T λj p q sel =
+  have hM : clearedMinor A B a d S T gridMultiplier p q sel =
       fun r => ∑ t : J, ((base : Order d) ^ exponent n (beta r) t.2.val * C r t) • V t := by
     ext r c
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, clearedMinor, originClearedEntry]
-    have hz (i : Fin G.m) : originCenter T (λj r.1) p i = (base : Order d) ^ n i * z r.1 i := by
+    have hz (i : Fin G.m) : originCenter T (gridMultiplier r.1) p i = (base : Order d) ^ n i * z r.1 i := by
       rw [originCenter, hp i, Int.cast_mul, Int.cast_pow, Int.cast_natCast]
       dsimp [z, originCenter]
       ring
@@ -195,10 +196,11 @@ theorem numerator_power_dvd (A B a : ℤ) (d : ℕ) {G : BaseData}
             Prod.ext (Fin.ext hs.symm) (Subtype.ext rfl)⟩
         · simp [V, ht']
       · simp [C, hs]
-    convert sum_label_extension f hf _ hzero using 1
+    rw [← sum_label_extension f hf _ hzero]
     apply Finset.sum_congr rfl
     intro τ _
-    simp [C, V, f, additiveTag, z, Nat.le_of_lt_succ (Fin.isLt _)]
+    have hτ (i : Fin G.m) : (τ i : ℕ) ≤ alpha (sel c) i := Nat.le_of_lt_succ (τ i).isLt
+    simp [C, V, f, additiveTag, z, hτ]
   rw [hM]
   apply supported_power_dvd_det _ _ _ C V
   intro f hf hs
@@ -217,28 +219,28 @@ open EllipticOriginQuarticDeterminantArithmetic in
 of denominator powers indexed by the total degree differences. -/
 theorem map_clearedMinor_det (A B a : ℤ) (d : ℕ) {G : BaseData}
     {w : Fin G.m → ℚ} {H : ℕ}
-    (S : ℕ) (T : Fin G.m → ℕ) (λj : Fin G.K → Order d)
+    (S : ℕ) (T : Fin G.m → ℕ) (gridMultiplier : Fin G.K → Order d)
     (p : Fin G.m → ℤ) (q : Fin G.m → ℕ) (hq : ∀ i, q i ≠ 0)
     (sel : Row G w H → Column G w H)
     (hdet : (selectedMinor A B a G w H S T
-      (fun j i => LemniscateArithmetic.center (orderCast d (λj j)) (p i) (q i)) sel).det ≠ 0) :
-    orderCast d (clearedMinor A B a d S T λj p q sel).det =
+      (fun j i => LemniscateArithmetic.center (orderCast d (gridMultiplier j)) (p i) (q i)) sel).det ≠ 0) :
+    orderCast d (clearedMinor A B a d S T gridMultiplier p q sel).det =
       (∏ i, ((q i * logLCM T i : ℕ) : ℂ) ^
         ((∑ r, alpha (sel r) i) - ∑ r, beta r i)) *
       (selectedMinor A B a G w H S T
-        (fun j i => LemniscateArithmetic.center (orderCast d (λj j)) (p i) (q i)) sel).det := by
+        (fun j i => LemniscateArithmetic.center (orderCast d (gridMultiplier j)) (p i) (q i)) sel).det := by
   classical
   let R := Row G w H
   let D (i : Fin G.m) : ℂ := ((q i * logLCM T i : ℕ) : ℂ)
-  let M := matrix A B a S T (fun r : R => orderCast d (λj r.1)) p q taylor
+  let M := EllipticOriginQuarticDeterminantArithmetic.matrix A B a S T (fun r : R => orderCast d (gridMultiplier r.1)) p q taylor
     (fun r => poleX (sel r)) (fun r => poleT (sel r)) beta (fun r => alpha (sel r))
-  have hm := selectedMinor_eq_arithmetic A B a G w H S T (fun j => orderCast d (λj j)) p q sel
+  have hm := selectedMinor_eq_arithmetic A B a G w H S T (fun j => orderCast d (gridMultiplier j)) p q sel
   rw [hm] at hdet ⊢
   have hD (i : Fin G.m) : D i ≠ 0 := by
     dsimp only [D]
     exact_mod_cast mul_ne_zero (hq i) (Nat.lcmUpto_ne_zero _)
   rw [RingHom.map_det]
-  have hM : (clearedMinor A B a d S T λj p q sel).map (orderCast d) =
+  have hM : (clearedMinor A B a d S T gridMultiplier p q sel).map (orderCast d) =
       fun r c => (∏ i, D i ^ beta r i)⁻¹ * ((∏ i, D i ^ alpha (sel c) i) * M r c) := by
     ext r c
     rw [Matrix.map_apply, clearedMinor, map_originClearedEntry _ _ _ _ _ _ _ _ _ hq]
@@ -251,7 +253,7 @@ theorem map_clearedMinor_det (A B a : ℤ) (d : ℕ) {G : BaseData}
       rw [hp]
       ring
     · have hz : M r c = 0 := EllipticOriginQuarticArithmetic.entry_eq_zero_of_not_le A B a S T
-        (orderCast d (λj r.1)) p q (taylor r) (poleX (sel c)) (poleT (sel c))
+        (orderCast d (gridMultiplier r.1)) p q (taylor r) (poleX (sel c)) (poleT (sel c))
         (beta r) (alpha (sel c)) h
       simp only [hz, mul_zero]
   rw [hM, det_row_column_scale, Finset.prod_inv_distrib, ← div_eq_inv_mul]
@@ -262,7 +264,7 @@ theorem map_clearedMinor_det (A B a : ℤ) (d : ℕ) {G : BaseData}
   intro i _
   simp only [Finset.prod_pow_eq_pow_sum]
   exact (pow_sub₀ _ (hD i) (sum_beta_le_sum_alpha A B a S T
-    (fun r : R => orderCast d (λj r.1)) p q taylor
+    (fun r : R => orderCast d (gridMultiplier r.1)) p q taylor
     (fun r => poleX (sel r)) (fun r => poleT (sel r)) beta (fun r => alpha (sel r)) hdet i)).symm
 
 end CmPeriodsRidout

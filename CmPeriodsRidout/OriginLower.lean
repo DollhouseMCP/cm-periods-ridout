@@ -96,7 +96,7 @@ private theorem rational_prime_power_product_dvd {d : ℕ} (P : Finset ℕ) (L :
 open LemniscateDataConstruction LemniscateExponentConditional in
 set_option maxHeartbeats 800000 in
 theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
-    (A B a : ℤ) (d : ℕ) (λj : Fin s.B.K → Order d)
+    (A B a : ℤ) (d : ℕ) (gridMultiplier : Fin s.B.K → Order d)
     (Pq Pp : Finset ℕ) (u : ℕ → ℝ) (hdisj : Disjoint Pq Pp)
     (hprime : ∀ b ∈ Pq ∪ Pp, Nat.Prime b) (hu : ∀ b ∈ Pq ∪ Pp, 0 ≤ u b)
     (p : Fin s.B.m → ℤ) (q : Fin s.B.m → ℕ) (hq : ∀ i, 2 ≤ q i)
@@ -112,14 +112,14 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
       EllipticOriginQuarticCoefficientMatrix.Column s.B (MatrixCounting.rationalLogWeights q) H)
     (hdet : (selectedMinor A B a s.B (MatrixCounting.rationalLogWeights q) H S
       (logOrders (logWeights q) (1 / (s.B.theta : ℝ)) s.B.v0)
-      (fun j i => LemniscateArithmetic.center (orderCast d (λj j)) (p i) (q i)) sel).det ≠ 0) :
+      (fun j i => LemniscateArithmetic.center (orderCast d (gridMultiplier j)) (p i) (q i)) sel).det ≠ 0) :
     -1 + mean s q H + ((∑ b ∈ Pq, u b) + ∑ b ∈ Pp, u b) *
       ((s.P.A : ℝ) * (1 - s.P.eta) - mean s q H) -
       (Arithmetic.lcmConstant * (1 / (s.B.theta : ℝ)) / s.B.v0 +
         ((∑ b ∈ Pq, u b) + ∑ b ∈ Pp, u b) / wmin) ≤
       Real.log ‖(selectedMinor A B a s.B (MatrixCounting.rationalLogWeights q) H S
         (logOrders (logWeights q) (1 / (s.B.theta : ℝ)) s.B.v0)
-        (fun j i => LemniscateArithmetic.center (orderCast d (λj j)) (p i) (q i)) sel).det‖ /
+        (fun j i => LemniscateArithmetic.center (orderCast d (gridMultiplier j)) (p i) (q i)) sel).det‖ /
           (rowCount s q H * H) := by
   classical
   let w := MatrixCounting.rationalLogWeights q
@@ -150,7 +150,7 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
     have hc := Nat.ceil_lt_add_one (Real.log_natCast_nonneg (q i))
     exact (mul_le_mul_of_nonneg_left (by change (_ : ℝ) - 1 ≤ _; linarith) (hu b hb)).trans (h i)
   have hdiv (b : ℕ) (hb : b ∈ Pq ∪ Pp) :
-      (b : Order d) ^ L b ∣ (clearedMinor A B a d S T λj p q sel).det := by
+      (b : Order d) ^ L b ∣ (clearedMinor A B a d S T gridMultiplier p q sel).det := by
     have hbase := hprime b hb
     have hassign {J : Type} [Fintype J] (τ : J → Fin s.B.m → ℕ)
         (hτ : ∀ t, weight (weights w) (τ t) ≤ H)
@@ -164,25 +164,25 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
       simpa only [hM, hμ] using ha
     rcases Finset.mem_union.mp hb with hq' | hp'
     · choose v hv using fun i => Nat.ordProj_dvd (q i) b
-      apply denominator_power_dvd A B a d hw S T λj p q v (fun i => (q i).factorization b) b (L b) hv sel
+      apply denominator_power_dvd A B a d hw S T gridMultiplier p q v (fun i => (q i).factorization b) b (L b) hv sel
       exact hassign (fun t : Label s.B.K (s.B.w0 : ℝ) (weights w) H => t.2.2.2.val)
         (fun t => (mem_realWeightedSimplex (fun i => by exact_mod_cast hw i)).1 t.2.2.2.property)
         (by simpa only [hwcast] using hcardq) q (haq b hq')
     · have hpd (i : Fin s.B.m) : (b : ℤ) ^ (p i).natAbs.factorization b ∣ p i := by
         exact_mod_cast (Int.natCast_dvd.mpr (Nat.ordProj_dvd (p i).natAbs b))
       choose v hv using hpd
-      apply numerator_power_dvd A B a d hw S T λj p v q
+      apply numerator_power_dvd A B a d hw S T gridMultiplier p v q
         (fun i => (p i).natAbs.factorization b) b (L b) hv sel
       exact hassign (fun t : NumeratorLabel (s.B.v0 : ℝ) (weights w) H => t.2.val)
         (fun t => (mem_realWeightedSimplex (fun i => by exact_mod_cast hw i)).1 t.2.property)
         (by simpa only [hwcast] using hcardp) (fun i => (p i).natAbs) (hap b hp')
   obtain ⟨z, hz⟩ := rational_prime_power_product_dvd (Pq ∪ Pp) L
-    (clearedMinor A B a d S T λj p q sel).det hprime hdiv
+    (clearedMinor A B a d S T gridMultiplier p q sel).det hprime hdiv
   let D := denominator q T
   let J (i : Fin s.B.m) := (∑ r : R, alpha (sel r) i) - ∑ r : R, beta r i
   let Δ := (selectedMinor A B a s.B w H S T
-    (fun j i => LemniscateArithmetic.center (orderCast d (λj j)) (p i) (q i)) sel).det
-  have hcleared := map_clearedMinor_det A B a d S T λj p q hq0 sel hdet
+    (fun j i => LemniscateArithmetic.center (orderCast d (gridMultiplier j)) (p i) (q i)) sel).det
+  have hcleared := map_clearedMinor_det A B a d S T gridMultiplier p q hq0 sel hdet
   have hD (i : Fin s.B.m) : 0 < D i := denominator_pos q T hq0 i
   have hpd : 0 < ∏ i, D i ^ J i := Finset.prod_pos fun i _ => pow_pos (hD i) _
   have hpp : 0 < ∏ b ∈ Pq ∪ Pp, (b : ℝ) ^ L b :=
@@ -206,14 +206,14 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
     Real.log_prod (fun b hb => (pow_pos (by exact_mod_cast (hprime b hb).pos : 0 < (b : ℝ)) _).ne')] at he
   simp only [Real.log_pow] at he
   have hmatrix := selectedMinor_eq_arithmetic A B a s.B w H S T
-    (fun j => orderCast d (λj j)) p q sel
+    (fun j => orderCast d (gridMultiplier j)) p q sel
   have hdet' := hdet
   change Δ ≠ 0 at hdet'
   dsimp only [Δ] at hdet'
   rw [hmatrix] at hdet'
   have hJ (i : Fin s.B.m) : (J i : ℝ) = grade (fun r : R => alpha (sel r)) beta i := by
     rw [J, Nat.cast_sub (sum_beta_le_sum_alpha A B a S T
-      (fun r : R => orderCast d (λj r.1)) p q taylor
+      (fun r : R => orderCast d (gridMultiplier r.1)) p q taylor
       (fun r => poleX (sel r)) (fun r => poleT (sel r)) beta (fun r => alpha (sel r)) hdet' i)]
     simp only [grade, Nat.cast_sum]
   have hcost0 : 0 ≤ Arithmetic.lcmConstant * F / (s.B.v0 : ℝ) := by positivity

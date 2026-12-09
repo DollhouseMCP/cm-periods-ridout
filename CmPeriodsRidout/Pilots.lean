@@ -1,5 +1,5 @@
 import CmPeriodsRidout.Normalization
-import QuadraticPi.LemniscateTarget
+import CmPeriodsRidout.LegendreIntegral
 
 noncomputable section
 namespace CmPeriodsRidout
@@ -46,13 +46,6 @@ theorem omega3_ridout
     h, s_unit_of_ridout hΩ h, fun b hb => by
       have hf := fixed_base_of_denominator (denominator_ridout_of_ridout hΩ h) b hb
       exact ⟨hf, fixed_base_exponent_eq_one hb hf⟩⟩
-
-/-- Legendre's complete elliptic integral at the modulus 1/√2. -/
-def ellipticKHalf : ℝ :=
-  ∫ t in (0 : ℝ)..1, 1 / (Real.sqrt (1 - t ^ 2) * Real.sqrt (1 - t ^ 2 / 2))
-
-/-- The denominator-cleared square-lattice period, expressed using Ω. -/
-def scaledLemniscatePeriod : ℝ := Lemniscate.Omega / Real.sqrt 2
 
 private theorem scale_ne_zero : ((Real.sqrt 2)⁻¹ : ℝ) ≠ 0 :=
   inv_ne_zero (Real.sqrt_ne_zero'.mpr (by norm_num))
@@ -106,17 +99,15 @@ theorem scaled_lemniscate_ridout
       have hf := fixed_base_of_denominator (denominator_ridout_of_ridout hne h) b hb
       exact ⟨hf, fixed_base_exponent_eq_one hb hf⟩⟩
 
-/-- The Legendre-integral form, with the classical change of variable
-between the two integral definitions supplied explicitly. -/
+/-- The statement for the integral definition of K(1/√2). -/
 theorem elliptic_k_ridout
     (L : PeriodPair) (hL : 0 < (ratio L).im) (hg2 : L.g₂ = 4) (hg3 : L.g₃ = 0)
     (hCM : PreservesLattice L Complex.I) (hsimple : deriv (multiplier L) 0 ≠ 0)
-    (hperiod : (Lemniscate.Omega : ℂ) ∈ L.lattice)
-    (hK : ellipticKHalf = scaledLemniscatePeriod) :
+    (hperiod : (Lemniscate.Omega : ℂ) ∈ L.lattice) :
     irrationalityExponent ellipticKHalf = 2 ∧
       ReducedRidoutBound ellipticKHalf ∧ RidoutBound ellipticKHalf ∧ SUnitRidoutBound ellipticKHalf ∧
       (∀ b : ℕ, 2 ≤ b → FixedBaseLowerBound ellipticKHalf b ∧ fixedBaseExponent ellipticKHalf b = 1) := by
-  rw [hK]
+  rw [ellipticKHalf_eq_scaledLemniscatePeriod]
   exact scaled_lemniscate_ridout L hL hg2 hg3 hCM hsimple hperiod
 
 end CmPeriodsRidout

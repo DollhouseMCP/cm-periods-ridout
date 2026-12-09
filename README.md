@@ -42,9 +42,10 @@ The exponent on the denominators `b^n` is one.
 - `scaled_lemniscate_ridout` transports the supplied square lattice for
   `y² = x³ − x` by `1/√2` to the integral model `y² = x³ − 4x`.
   The statement includes ordinary irrationality exponent two.
-  `elliptic_k_ridout` takes the change of variables
-  `s = √2 t / √(1+t²)` as the explicit integral identity
-  `K(1/√2) = Ω/√2`. [Legendre's integral definition](https://dlmf.nist.gov/19.2)
+  `elliptic_k_ridout` uses the integral definition of `K(1/√2)`.
+  `ellipticKHalf_eq_scaledLemniscatePeriod` formalizes the substitution
+  `s = √2 t / √(1+t²)` giving `K(1/√2) = Ω/√2`.
+  [Legendre’s integral definition](https://dlmf.nist.gov/19.2)
 
 ## Verification
 

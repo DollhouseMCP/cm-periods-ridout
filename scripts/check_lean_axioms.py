@@ -8,7 +8,7 @@ import sys
 root = Path(__file__).resolve().parents[1]
 audit_source = (root / "Axioms.lean").read_text()
 declared_endpoints = re.findall(r"^#check (CmPeriodsRidout\.\w+)$", audit_source, re.M)
-endpoint_name = r"(?:paper_period|integral_period|omega3|scaled_lemniscate|elliptic_k)_ridout(?:_reduced)?|no_unbounded_twosided_profile"
+endpoint_name = r"(?:paper_period|integral_period|omega3|scaled_lemniscate|elliptic_k)_ridout(?:_reduced)?|no_unbounded_twosided_profile|ellipticKHalf_eq_scaledLemniscatePeriod"
 public_endpoints = {
     f"CmPeriodsRidout.{name}"
     for module in (root / "CmPeriodsRidout").glob("*.lean")
