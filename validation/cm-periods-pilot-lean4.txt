@@ -20,6 +20,7 @@ Checked local modules
   Bounds
   Determinant
   FinitePrimes
+  LabelledMinor
   Labels
   LegendreIntegral
   OriginEntry
@@ -54,6 +55,9 @@ the equality between K(1/sqrt(2)) and Omega/sqrt(2) directly.
 Lean reported [propext, Classical.choice, Quot.sound] for that identity.
 OriginEntry compiled with the coefficient map from the integral
 quadratic-order entry to the exact grade-cleared upstream entry.
+LabelledMinor compiled both determinant divisibility expansions and the
+exact total-grade scaling identity for bounded origin index data. The
+specialization to the EPA-selected coefficient matrix remains pending.
 
 The full local build, endpoint axiom reports, Controls.lean, and endpoint
 Nanoda replay are pending. The Lean builds and kernel commands ran under
