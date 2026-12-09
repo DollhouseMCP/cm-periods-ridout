@@ -1,0 +1,12 @@
+CM Periods Ridout
+Copyright 2026 Mick Darling, Dollhouse Research
+
+The consuming Lean code in this repository is licensed under Apache-2.0.
+It uses the separately fetched source of Gregory V. Chudnovsky and
+David V. Chudnovsky, Irrationality Exponents of Real CM Elliptic Periods
+and Powers of the Lemniscate Period, arXiv:2610.31112v1.
+That dependency is distributed by arXiv and is excluded from this repository.
+Its own rights and notices apply to the fetched source.
+
+This project reuses Apache-2.0 proof architecture from
+DollhouseMCP/lemniscate-partly-smooth by Mick Darling, Dollhouse Research.

@@ -1,0 +1,6 @@
+/vendor/
+/vendor/cm_2610_31112/
+/.lake/
+*.ndjson
+*.olean
+*.ilean

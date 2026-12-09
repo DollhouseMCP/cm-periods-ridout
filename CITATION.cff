@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: Please cite this repository and the external dependency when using the formalization.
+title: Two-sided finite-prime approximation to real CM elliptic periods
+authors:
+  - given-names: Mick
+    family-names: Darling
+    affiliation: Dollhouse Research
+license: Apache-2.0
+repository-code: https://github.com/DollhouseMCP/cm-periods-ridout
+references:
+  - type: article
+    title: Irrationality Exponents of Real CM Elliptic Periods and Powers of the Lemniscate Period
+    authors:
+      - given-names: Gregory V.
+        family-names: Chudnovsky
+      - given-names: David V.
+        family-names: Chudnovsky
+    year: 2026
+    url: https://arxiv.org/abs/2610.31112v1
+    identifiers:
+      - type: other
+        value: arXiv:2610.31112v1
