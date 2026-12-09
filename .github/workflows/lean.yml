@@ -1,0 +1,68 @@
+name: Lean 4 Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: |
+          df -h / "$RUNNER_TEMP"
+          sudo rm -rf -- /usr/share/dotnet /usr/local/lib/android \
+            /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache
+          df -h / "$RUNNER_TEMP"
+
+      - name: Fetch and verify the arXiv v1 source pin
+        run: bash scripts/fetch_cm_source.sh
+
+      - name: Install elan and Lean toolchain
+        run: |
+          installer="$RUNNER_TEMP/elan-init.sh"
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh -o "$installer"
+          sh "$installer" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache
+        run: |
+          export MATHLIB_CACHE_DIR="$RUNNER_TEMP/mathlib-cache"
+          lake exe cache get
+          rm -rf -- "$MATHLIB_CACHE_DIR"
+
+      - name: Build the CM periods project
+        run: lake build
+
+      - name: Verify the axiom set and statement fidelity
+        run: |
+          set -o pipefail
+          lake env lean -DwarningAsError=true Axioms.lean | tee "$RUNNER_TEMP/cm-periods-axioms.log"
+          python3 scripts/check_lean_axioms.py "$RUNNER_TEMP/cm-periods-axioms.log"
+          lake env lean -DwarningAsError=true Controls.lean
+
+      - name: Guard the project proof sources
+        run: bash scripts/guard_proof_sources.sh
+
+      - name: Replay all public endpoints with Nanoda
+        env:
+          LEAN_NUM_THREADS: 2
+        run: |
+          df -h / "$RUNNER_TEMP"
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/nanoda-target"
+          exporter="$RUNNER_TEMP/lean4export"
+          checker="$RUNNER_TEMP/nanoda"
+          git init -q "$exporter"
+          git -C "$exporter" fetch -q --depth 1 https://github.com/leanprover/lean4export.git 076e8e57707e813375e8f9da8bf989799ace9680
+          git -C "$exporter" checkout -q --detach FETCH_HEAD
+          (cd "$exporter" && lake +leanprover/lean4:v4.34.1 build)
+          git init -q "$checker"
+          git -C "$checker" fetch -q --depth 1 https://github.com/ammkrn/nanoda_lib.git 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+          git -C "$checker" checkout -q --detach FETCH_HEAD
+          cargo build --manifest-path "$checker/Cargo.toml" --locked --release -j 2
+          # The replay script expects the checker under its checkout's target directory.
+          ln -s "$CARGO_TARGET_DIR" "$checker/target"
+          bash scripts/check_external_kernel.sh "$exporter" "$checker" "$RUNNER_TEMP/cm-periods-audit"
