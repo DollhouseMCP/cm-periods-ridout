@@ -35,7 +35,17 @@ else
     mkdir "$staging/tree"
     tar -xzf "$archive" -C "$staging/tree"
     mv "$archive" "$staging/tree/.source-tarball"
-    mv "$staging/tree" "$dest"
+    python3 - "$staging/tree" "$dest" <<'PY_MOVE'
+import errno
+import os
+import sys
+
+try:
+    os.rename(sys.argv[1], sys.argv[2])
+except OSError as exc:
+    if exc.errno not in {errno.EEXIST, errno.ENOTEMPTY}:
+        raise
+PY_MOVE
   fi
   archive=$dest/.source-tarball
   matches_pin "$archive"
@@ -72,3 +82,21 @@ if extra := actual - expected:
 PY
 printf 'Verified arXiv source SHA-256 %s\n' "$pin"
 python3 "$dest/anc/lean/scripts/verify_snapshot.py"
+
+# Lake uses the unchanged upstream package, with all writeable build paths
+# under the consumer's ignored .lake directory.
+package=.lake/cm_2610_31112
+if [[ ${1:-} != --check ]]; then
+  mkdir -p "$package"
+fi
+for name in OAI QuadraticPi QuadraticPi.lean lakefile.toml lake-manifest.json lean-toolchain; do
+  target=../../vendor/cm_2610_31112/anc/lean/$name
+  entry=$package/$name
+  if [[ ${1:-} != --check && ! -e "$entry" && ! -L "$entry" ]]; then
+    ln -s "$target" "$entry"
+  fi
+  if [[ ! -L "$entry" || "$(readlink "$entry")" != "$target" ]]; then
+    echo "Invalid upstream package link: $entry" >&2
+    exit 1
+  fi
+done
