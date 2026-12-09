@@ -23,8 +23,8 @@ geometry uses `ν` plus the sum of the numerator and denominator valuation rates
 
 ## Statements
 
-For each finite set of rational primes `S` and each `ε > 0`, the intended
-two-sided bound is
+For each finite set of rational primes `S` and each `ε > 0`, Lean proves
+the following two-sided bound under the listed classical hypotheses.
 
 ```text
 s_S(|p|) s_S(q) q^(-2-ε) < |x - p/q|.

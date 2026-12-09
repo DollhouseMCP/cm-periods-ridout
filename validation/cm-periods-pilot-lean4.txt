@@ -1,5 +1,6 @@
 CM periods pilot local validation
-Status PARTIAL. Full CM and pilot endpoint verification is pending.
+Status PARTIAL. The endpoint modules have built. The aggregate check and
+full kernel replay are pending.
 
 Source and toolchain
   arXiv 2610.31112v1 source SHA-256
@@ -23,15 +24,18 @@ Checked local modules
   LabelledMinor
   Labels
   LegendreIntegral
+  Normalization
   OriginEntry
   OriginExpansion
   OriginLower
   OriginMinor
   Parameters
+  Pilots
   Profiles
   RationalScaling
   Ridout
   Selection
+  Upstream
 
 Lean's component-only dependency checks reported exactly
 [propext, Classical.choice, Quot.sound] for each of these declarations.
