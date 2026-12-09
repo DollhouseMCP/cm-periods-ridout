@@ -1,5 +1,5 @@
 import CmPeriodsRidout.LabelledMinor
-import QuadraticPi.EllipticOriginQuarticLogDeterminant
+import QuadraticPi.EllipticOriginQuarticMinorLower
 
 noncomputable section
 namespace CmPeriodsRidout
@@ -106,7 +106,7 @@ theorem map_clearedMinor_det (A B a : ℤ) (d : ℕ) {G : BaseData}
       (fun j i => LemniscateArithmetic.center (orderCast d (gridMultiplier j)) (p i) (q i)) sel).det ≠ 0) :
     orderCast d (clearedMinor A B a d S T gridMultiplier p q sel).det =
       (∏ i, ((q i * logLCM T i : ℕ) : ℂ) ^
-        ((∑ r, alpha (sel r) i) - ∑ r, beta r i)) *
+        ((∑ r : Row G w H, alpha (sel r) i) - ∑ r : Row G w H, beta r i)) *
       (selectedMinor A B a G w H S T
         (fun j i => LemniscateArithmetic.center (orderCast d (gridMultiplier j)) (p i) (q i)) sel).det := by
   have hm := selectedMinor_eq_arithmetic A B a G w H S T (fun j => orderCast d (gridMultiplier j)) p q sel

@@ -1,7 +1,7 @@
 -- The weighted assignment argument is adapted from lemniscate-partly-smooth (Apache-2.0).
 import CmPeriodsRidout.OriginMinor
 import CmPeriodsRidout.FinitePrimes
-import QuadraticPi.EllipticCMGridSpecialization
+import QuadraticPi.LemniscateExponentConditional
 import Mathlib.RingTheory.Coprime.Lemmas
 
 noncomputable section
@@ -56,13 +56,16 @@ private theorem weighted_assignment_exponent {G : BaseData} {w : Fin G.m → ℚ
     (f : Row G w H → J) (hf : Function.Injective f)
     (hsup : ∀ r i, beta r i ≤ τ (f r) i) :
     ⌈(Fintype.card (Row G w H) : ℝ) * H *
-      (u * (A * (1 - η) - rowMean (weights w) H beta) - u / wmin) / Real.log (base : ℝ)⌉₊ ≤
+      (u * (A * (1 - η) - rowMean (weights w) H (beta : Row G w H → _)) - u / wmin) /
+        Real.log (base : ℝ)⌉₊ ≤
       ∑ r, exponent n (beta r) (τ (f r)) := by
   let := EllipticOriginQuarticMinorLower.row_nonempty G w hw H hH
   let M : ℝ := Fintype.card (Row G w H)
-  let μ := rowMean (weights w) H beta
-  have hMH : 0 < M * H := mul_pos (by exact_mod_cast Fintype.card_pos)
-    (by exact_mod_cast hH)
+  let μ := rowMean (weights w) H (beta : Row G w H → _)
+  have hM : 0 < M := by
+    change 0 < (Fintype.card (Row G w H) : ℝ)
+    exact_mod_cast (Fintype.card_pos : 0 < Fintype.card (Row G w H))
+  have hMH : 0 < M * H := mul_pos hM (by exact_mod_cast hH)
   have hlog : 0 < Real.log (base : ℝ) := Real.log_pos (by exact_mod_cast hb.one_lt)
   have hsum := assignment_weight_lower f hf (fun t => weight (weights w) (τ t))
     (fun _ => Finset.sum_nonneg fun i _ => mul_nonneg (by exact_mod_cast (hw i).le) (Nat.cast_nonneg _))
@@ -103,6 +106,11 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
     (haq : ∀ b ∈ Pq, ∀ i, u b * Real.log (q i : ℝ) ≤ valuationWeight b (q i))
     (hap : ∀ b ∈ Pp, ∀ i, u b * Real.log (q i : ℝ) ≤ valuationWeight b (p i).natAbs)
     (wmin : ℝ) (H : ℕ) (hmin : 0 < wmin) (hH : 0 < H) (hwmin : ∀ i, wmin ≤ logWeights q i)
+    (hrowCount : (Fintype.card (EllipticOriginQuarticCoefficientMatrix.Row s.B
+      (MatrixCounting.rationalLogWeights q) H) : ℝ) = rowCount s q H)
+    (hrowMean : rowMean (logWeights q) H
+      (beta : EllipticOriginQuarticCoefficientMatrix.Row s.B (MatrixCounting.rationalLogWeights q) H → _) =
+      mean s q H)
     (hcardq : (Fintype.card {t : Label s.B.K (s.B.w0 : ℝ) (logWeights q) H //
       weight (logWeights q) t.2.2.2.val ≤ (s.P.A : ℝ) * H} : ℝ) ≤
         s.P.eta * rowCount s q H)
@@ -133,10 +141,14 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
   let L (b : ℕ) := ⌈gain b / Real.log (b : ℝ)⌉₊
   have hw : ∀ i, 0 < w i := MatrixCounting.rationalLogWeights_pos q hq
   have hwcast : weights w = logWeights q := funext (MatrixCounting.rationalLogWeights_cast q)
-  have hM : (Fintype.card R : ℝ) = M := EllipticCMGridSpecialization.actual_row_card s q H
+  have hM : (Fintype.card R : ℝ) = M := hrowCount
   have hμ : rowMean (weights w) H (beta : R → _) = μ := by
     rw [hwcast]
-    exact EllipticCMGridSpecialization.actual_row_mean s q H
+    exact hrowMean
+  have hwmin' (i : Fin s.B.m) : wmin ≤ (w i : ℝ) := by
+    change wmin ≤ weights w i
+    rw [hwcast]
+    exact hwmin i
   have hθ : 0 < (s.B.theta : ℝ) := by exact_mod_cast s.B.theta_pos
   have hv : 0 < (s.B.v0 : ℝ) := by exact_mod_cast s.B.v0_pos
   have hF : 0 < F := one_div_pos.mpr hθ
@@ -148,7 +160,10 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
       u b * ((w i : ℝ) - 1) ≤ (v i).factorization b * Real.log b := by
     rw [show (w i : ℝ) = logWeights q i from congrFun hwcast i]
     have hc := Nat.ceil_lt_add_one (Real.log_natCast_nonneg (q i))
-    exact (mul_le_mul_of_nonneg_left (by change (_ : ℝ) - 1 ≤ _; linarith) (hu b hb)).trans (h i)
+    have hceil : logWeights q i - 1 ≤ Real.log (q i : ℝ) := by
+      change (⌈Real.log (q i : ℝ)⌉₊ : ℝ) - 1 ≤ _
+      linarith
+    exact (mul_le_mul_of_nonneg_left hceil (hu b hb)).trans (h i)
   have hdiv (b : ℕ) (hb : b ∈ Pq ∪ Pp) :
       (b : Order d) ^ L b ∣ (clearedMinor A B a d S T gridMultiplier p q sel).det := by
     have hbase := hprime b hb
@@ -159,15 +174,23 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
         (v : Fin s.B.m → ℕ) (hr : ∀ i, u b * Real.log (q i : ℝ) ≤ valuationWeight b (v i))
         (f : R → J) (hf : Function.Injective f) (hsup : ∀ r i, beta r i ≤ τ (f r) i) :
         L b ≤ ∑ r, exponent (fun i => (v i).factorization b) (beta r) (τ (f r)) := by
-      have ha := weighted_assignment_exponent hw hH hmin (by simpa only [hwcast] using hwmin)
+      have ha := weighted_assignment_exponent hw hH hmin hwmin'
         s.P.A_pos.le τ hτ (by rwa [hM]) b hbase (u b) (hu b hb) _ (hround b hb v hr) f hf hsup
-      simpa only [hM, hμ] using ha
+      dsimp only [L, gain, x]
+      rw [← hM, ← hμ]
+      exact ha
     rcases Finset.mem_union.mp hb with hq' | hp'
     · choose v hv using fun i => Nat.ordProj_dvd (q i) b
       apply denominator_power_dvd A B a d hw S T gridMultiplier p q v (fun i => (q i).factorization b) b (L b) hv sel
       exact hassign (fun t : Label s.B.K (s.B.w0 : ℝ) (weights w) H => t.2.2.2.val)
         (fun t => (mem_realWeightedSimplex (fun i => by exact_mod_cast hw i)).1 t.2.2.2.property)
-        (by simpa only [hwcast] using hcardq) q (haq b hq')
+        (by
+          let count (v : Fin s.B.m → ℝ) : ℝ :=
+            Fintype.card {t : Label s.B.K (s.B.w0 : ℝ) v H //
+              weight v t.2.2.2.val ≤ (s.P.A : ℝ) * H}
+          change count (weights w) ≤ s.P.eta * M
+          rw [hwcast]
+          exact hcardq) q (haq b hq')
     · have hpd (i : Fin s.B.m) : (b : ℤ) ^ (p i).natAbs.factorization b ∣ p i := by
         exact_mod_cast (Int.natCast_dvd.mpr (Nat.ordProj_dvd (p i).natAbs b))
       choose v hv using hpd
@@ -175,15 +198,22 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
         (fun i => (p i).natAbs.factorization b) b (L b) hv sel
       exact hassign (fun t : NumeratorLabel (s.B.v0 : ℝ) (weights w) H => t.2.val)
         (fun t => (mem_realWeightedSimplex (fun i => by exact_mod_cast hw i)).1 t.2.property)
-        (by simpa only [hwcast] using hcardp) (fun i => (p i).natAbs) (hap b hp')
+        (by
+          let count (v : Fin s.B.m → ℝ) : ℝ :=
+            Fintype.card {t : NumeratorLabel (s.B.v0 : ℝ) v H //
+              weight v t.2.val ≤ (s.P.A : ℝ) * H}
+          change count (weights w) ≤ s.P.eta * M
+          rw [hwcast]
+          exact hcardp) (fun i => (p i).natAbs) (hap b hp')
   obtain ⟨z, hz⟩ := rational_prime_power_product_dvd (Pq ∪ Pp) L
     (clearedMinor A B a d S T gridMultiplier p q sel).det hprime hdiv
-  let D := denominator q T
+  let D := EllipticOriginQuarticDeterminantArithmetic.denominator q T
   let J (i : Fin s.B.m) := (∑ r : R, alpha (sel r) i) - ∑ r : R, beta r i
   let Δ := (selectedMinor A B a s.B w H S T
     (fun j i => LemniscateArithmetic.center (orderCast d (gridMultiplier j)) (p i) (q i)) sel).det
   have hcleared := map_clearedMinor_det A B a d S T gridMultiplier p q hq0 sel hdet
-  have hD (i : Fin s.B.m) : 0 < D i := denominator_pos q T hq0 i
+  have hD (i : Fin s.B.m) : 0 < D i :=
+    EllipticOriginQuarticDeterminantArithmetic.denominator_pos q T hq0 i
   have hpd : 0 < ∏ i, D i ^ J i := Finset.prod_pos fun i _ => pow_pos (hD i) _
   have hpp : 0 < ∏ b ∈ Pq ∪ Pp, (b : ℝ) ^ L b :=
     Finset.prod_pos fun b hb => pow_pos (by exact_mod_cast (hprime b hb).pos) _
@@ -203,8 +233,11 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
   rw [Real.log_mul hpd.ne' (norm_pos_iff.mpr hdet).ne',
     Real.log_mul hpp.ne' (norm_pos_iff.mpr hz0).ne',
     Real.log_prod (fun i _ => (pow_pos (hD i) _).ne'),
-    Real.log_prod (fun b hb => (pow_pos (by exact_mod_cast (hprime b hb).pos : 0 < (b : ℝ)) _).ne')] at he
+    Real.log_prod (s := Pq ∪ Pp) (f := fun b => (b : ℝ) ^ L b)
+      (fun b hb => (pow_pos (by exact_mod_cast (hprime b hb).pos : 0 < (b : ℝ)) _).ne')] at he
   simp only [Real.log_pow] at he
+  change (∑ i, (J i : ℝ) * Real.log (D i)) + Real.log ‖Δ‖ =
+    (∑ b ∈ Pq ∪ Pp, (L b : ℝ) * Real.log (b : ℝ)) + Real.log ‖(z : ℂ)‖ at he
   have hmatrix := selectedMinor_eq_arithmetic A B a s.B w H S T
     (fun j => orderCast d (gridMultiplier j)) p q sel
   have hdet' := hdet
@@ -212,17 +245,21 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
   dsimp only [Δ] at hdet'
   rw [hmatrix] at hdet'
   have hJ (i : Fin s.B.m) : (J i : ℝ) = grade (fun r : R => alpha (sel r)) beta i := by
-    rw [J, Nat.cast_sub (sum_beta_le_sum_alpha A B a S T
+    dsimp only [J]
+    rw [Nat.cast_sub (sum_beta_le_sum_alpha A B a S T
       (fun r : R => orderCast d (gridMultiplier r.1)) p q taylor
       (fun r => poleX (sel r)) (fun r => poleT (sel r)) beta (fun r => alpha (sel r)) hdet' i)]
     simp only [grade, Nat.cast_sum]
-  have hcost0 : 0 ≤ Arithmetic.lcmConstant * F / (s.B.v0 : ℝ) := by positivity
+  have hcost0 : 0 ≤ Arithmetic.lcmConstant * F / (s.B.v0 : ℝ) :=
+    div_nonneg (mul_nonneg Arithmetic.lcmConstant_pos.le hF.le) hv.le
   have hsumGrade : (∑ i, (J i : ℝ) * logWeights q i) ≤ M * H * (1 - μ) := by
     simp_rw [hJ, ← hwcast]
     rw [sum_grade_mul]
     have hs := Finset.sum_le_sum (fun r (_ : r ∈ Finset.univ) =>
       EllipticOriginQuarticMinorLower.source_additive_bound s.B w hw H (sel r))
-    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hM] at hs
+    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hs
+    change (∑ r : R, ∑ i, weights w i * (alpha (sel r) i : ℝ)) ≤ (Fintype.card R : ℝ) * H at hs
+    rw [hM] at hs
     let := EllipticOriginQuarticMinorLower.row_nonempty s.B w hw H hH
     have hMH : 0 < M * H := mul_pos (by rw [← hM]; exact_mod_cast Fintype.card_pos)
       (by exact_mod_cast hH)
@@ -238,7 +275,7 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
       _ = (1 + Arithmetic.lcmConstant * F / s.B.v0) * ∑ i, (J i : ℝ) * logWeights q i := by
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun i _ => by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left hsumGrade (by positivity)
+      _ ≤ _ := mul_le_mul_of_nonneg_left hsumGrade (add_nonneg zero_le_one hcost0)
   have hceil : (∑ b ∈ Pq ∪ Pp, gain b) ≤ ∑ b ∈ Pq ∪ Pp, (L b : ℝ) * Real.log (b : ℝ) :=
     Finset.sum_le_sum fun b hb => (div_le_iff₀ (Real.log_pos
       (by exact_mod_cast (hprime b hb).one_lt))).mp (Nat.le_ceil _)
@@ -251,10 +288,27 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
   let := EllipticOriginQuarticMinorLower.row_nonempty s.B w hw H hH
   have hMH : 0 < M * H := mul_pos (by rw [← hM]; exact_mod_cast Fintype.card_pos)
     (by exact_mod_cast hH)
+  let U := (∑ b ∈ Pq, u b) + ∑ b ∈ Pp, u b
+  let E := Arithmetic.lcmConstant * F / (s.B.v0 : ℝ)
+  have hGain : M * H * (U * (x - μ) - U / wmin) ≤
+      ∑ b ∈ Pq ∪ Pp, (L b : ℝ) * Real.log (b : ℝ) := by
+    convert hceil using 1
+    dsimp only [U]
+    ring
+  have hBudget : (∑ i, (J i : ℝ) * Real.log (D i)) ≤ M * H * (1 - μ + E) := by
+    refine hcost.trans ?_
+    calc
+      (1 + E) * (M * H * (1 - μ)) = M * H * (1 - μ + E) - E * (M * H * μ) := by ring
+      _ ≤ _ := sub_le_self _ (mul_nonneg hcost0 (mul_nonneg hMH.le hμ0))
+  have hLog : (∑ b ∈ Pq ∪ Pp, (L b : ℝ) * Real.log (b : ℝ)) -
+      (∑ i, (J i : ℝ) * Real.log (D i)) ≤ Real.log ‖Δ‖ := by
+    linarith only [he, hn]
   apply (le_div_iff₀ hMH).2
-  change (-1 + μ + ((∑ b ∈ Pq, u b) + ∑ b ∈ Pp, u b) * (x - μ) -
-    (Arithmetic.lcmConstant * F / s.B.v0 + ((∑ b ∈ Pq, u b) + ∑ b ∈ Pp, u b) / wmin)) *
-      (M * H) ≤ Real.log ‖Δ‖
-  nlinarith only [hceil, he, hn, hcost, mul_nonneg hcost0 (mul_nonneg hMH.le hμ0)]
+  change (-1 + μ + U * (x - μ) - (E + U / wmin)) * (M * H) ≤ Real.log ‖Δ‖
+  calc
+    _ = M * H * (U * (x - μ) - U / wmin) - M * H * (1 - μ + E) := by ring
+    _ ≤ M * H * (U * (x - μ) - U / wmin) - (∑ i, (J i : ℝ) * Real.log (D i)) :=
+      sub_le_sub_left hBudget _
+    _ ≤ _ := (sub_le_sub_right hGain _).trans hLog
 
 end CmPeriodsRidout

@@ -74,7 +74,10 @@ theorem scaled_lemniscate_ridout
       dsimp [s]
       rw [inv_pow, hsq]
       norm_num
-    exact_mod_cast he
+    calc
+      _ = ((s ^ 2 : ℝ) : ℂ) := (Complex.ofReal_pow s 2).symm
+      _ = ((1 / 2 : ℝ) : ℂ) := congrArg Complex.ofReal he
+      _ = _ := by norm_num [Complex.ofReal_div]
   have hs4 : (s : ℂ) ^ 4 = (1 / 2) ^ 2 := by rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, hs2]
   have hg := (EllipticCMNormalization.normalized_invariants_iff L (s : ℂ) hs (-4) 0).mpr
     ⟨by rw [hg2, hs4]; norm_num, by simp [hg3]⟩
@@ -84,7 +87,7 @@ theorem scaled_lemniscate_ridout
   have hgen : PreservesLattice L' (Complex.I * (Real.sqrt ((1 : ℕ) : ℝ) : ℂ)) := by simpa using hCM'
   have hperiod' : (scaledLemniscatePeriod : ℂ) ∈ L'.lattice := by
     have hm := (mul_mem_scale_lattice L (s : ℂ) hs (Lemniscate.Omega : ℂ)).mpr hperiod
-    simpa [scaledLemniscatePeriod, s, div_eq_mul_inv, mul_comm] using hm
+    simpa [L', scaledLemniscatePeriod, s, div_eq_mul_inv, mul_comm] using hm
   have hne : scaledLemniscatePeriod ≠ 0 :=
     div_ne_zero Lemniscate.Omega_ne_zero (Real.sqrt_ne_zero'.mpr (by norm_num))
   have h := integral_period_ridout L' hL' (-4) 0 1 hg.1 hg.2 hsimple'

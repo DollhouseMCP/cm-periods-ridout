@@ -1,4 +1,5 @@
 import CmPeriodsRidout
+import CmPeriodsRidout.Upstream
 
 set_option warningAsError true
 set_option autoImplicit false

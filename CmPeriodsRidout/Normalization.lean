@@ -1,5 +1,6 @@
 import CmPeriodsRidout.Ridout
 import CmPeriodsRidout.RationalScaling
+import QuadraticPi.EllipticCMPaperNormalization
 
 noncomputable section
 namespace CmPeriodsRidout

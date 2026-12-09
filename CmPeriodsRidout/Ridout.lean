@@ -1,9 +1,9 @@
 -- The final two-branch contradiction is adapted from lemniscate-partly-smooth (Apache-2.0).
-import CmPeriodsRidout.Upstream
 import CmPeriodsRidout.Parameters
 import CmPeriodsRidout.OriginLower
 import CmPeriodsRidout.Selection
 import CmPeriodsRidout.Bounds
+import QuadraticPi.EllipticCMCofinalMinors
 
 noncomputable section
 namespace CmPeriodsRidout
@@ -168,7 +168,7 @@ theorem no_unbounded_twosided_profile
     (fun j => ⟨lambda d s.B s.N s.square j, lambda_mem d s.B s.N s.square j⟩)
     Pq Pp u hdisj hprime hu p q hq (fun b hb i => (hpq i).2.2.2.1 b hb)
     (fun b hb i => (hpq i).2.2.2.2 b hb) X H hX0 hH (fun i => (hw i).le)
-    hcardq hcardp S sel (htrunc ▸ hdet)
+    (actual_row_card s q H) (actual_row_mean s q H) hcardq hcardp S sel (htrunc ▸ hdet)
   rw [← htrunc] at hLower
   have hUpper := upper s.B w (MatrixCounting.rationalLogWeights_pos q hq) H hH
     (centers d s.B s.N s.square p q) (gamma d x s.B s.N s.square)
