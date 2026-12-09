@@ -37,7 +37,7 @@ private theorem ridout_of_int_div {x : ℝ} (hx : RidoutBound x)
     rw [abs_div, abs_of_pos hbR, ← Int.cast_abs, ← Nat.cast_natAbs]
   have hka : (a : ℝ) / b * (k : ℝ) = A := by
     have hs : (a : ℝ) * (a.sign : ℝ) = (A : ℝ) := by
-      rw [mul_comm, ← Int.cast_mul, Int.sign_mul_self_eq_natAbs]
+      rw [mul_comm, ← Int.cast_mul, Int.sign_mul_self_eq_natAbs, Int.cast_natCast]
     simp only [k, Int.cast_mul, Int.cast_natCast]
     calc
       _ = (a : ℝ) * (a.sign : ℝ) * ((b : ℝ) / b) := by ring
@@ -61,8 +61,10 @@ private theorem ridout_of_int_div {x : ℝ} (hx : RidoutBound x)
   calc
     _ < D * ((smoothPart S p.natAbs : ℝ) * (smoothPart S q : ℝ) *
           (q : ℝ) ^ (-(2 + ε / 2))) := by
-      rw [show _ = (q : ℝ) ^ (-(ε / 2)) * ((smoothPart S p.natAbs : ℝ) *
-        (smoothPart S q : ℝ) * (q : ℝ) ^ (-(2 + ε / 2))) by ring]
+      rw [show (smoothPart S p.natAbs : ℝ) * (smoothPart S q : ℝ) *
+          ((q : ℝ) ^ (-(ε / 2)) * (q : ℝ) ^ (-(2 + ε / 2))) =
+        (q : ℝ) ^ (-(ε / 2)) * ((smoothPart S p.natAbs : ℝ) *
+          (smoothPart S q : ℝ) * (q : ℝ) ^ (-(2 + ε / 2))) by ring]
       exact mul_lt_mul_of_pos_right (hsmall q ((le_max_right _ _).trans hq)) (by positivity)
     _ ≤ c * (((smoothPart S b : ℝ) * (smoothPart S p.natAbs : ℝ)) *
         ((smoothPart S A : ℝ) * (smoothPart S q : ℝ)) *

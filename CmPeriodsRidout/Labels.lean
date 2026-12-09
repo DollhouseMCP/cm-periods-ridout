@@ -4,7 +4,7 @@ noncomputable section
 
 namespace CmPeriodsRidout
 
-open Filter QuadraticPi OAI.PiExponent
+open OAI.PiExponent
 open scoped BigOperators Topology
 
 /-- Grid center, pole degrees, and additive tag of a denominator term. -/

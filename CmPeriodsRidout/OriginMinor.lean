@@ -244,11 +244,17 @@ theorem map_clearedMinor_det (A B a : ℤ) (d : ℕ) {G : BaseData}
     rw [Matrix.map_apply, clearedMinor, map_originClearedEntry _ _ _ _ _ _ _ _ _ hq]
     change (∏ i, D i ^ (alpha (sel c) i - beta r i)) * M r c = _
     by_cases h : ∀ i, beta r i ≤ alpha (sel c) i
-    · simp_rw [pow_sub₀ _ (hD _) (h _), Finset.prod_div_distrib]
+    · have hp : (∏ i, D i ^ (alpha (sel c) i - beta r i)) =
+          (∏ i, D i ^ alpha (sel c) i) / (∏ i, D i ^ beta r i) := by
+        rw [← Finset.prod_div_distrib]
+        exact Finset.prod_congr rfl (fun i _ => (pow_sub₀ _ (hD i) (h i)).symm)
+      rw [hp]
       ring
-    · simp only [M, matrix, EllipticOriginQuarticArithmetic.entry_eq_zero_of_not_le _ _ _ _ _ _ _ _ _ _ _ _ h,
-        mul_zero]
-  rw [hM, det_row_column_scale, ← Finset.prod_inv_distrib, ← div_eq_inv_mul]
+    · have hz : M r c = 0 := EllipticOriginQuarticArithmetic.entry_eq_zero_of_not_le A B a S T
+        (orderCast d (λj r.1)) p q (taylor r) (poleX (sel c)) (poleT (sel c))
+        (beta r) (alpha (sel c)) h
+      simp only [hz, mul_zero]
+  rw [hM, det_row_column_scale, Finset.prod_inv_distrib, ← div_eq_inv_mul]
   congr 1
   rw [Finset.prod_comm (f := fun r i => D i ^ beta r i),
     Finset.prod_comm (f := fun r i => D i ^ alpha (sel r) i), ← Finset.prod_div_distrib]
