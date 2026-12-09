@@ -1,4 +1,5 @@
 import CmPeriodsRidout.OriginExpansion
+import CmPeriodsRidout.OriginEntry
 import CmPeriodsRidout.Labels
 import QuadraticPi.EllipticOriginQuarticLogDeterminant
 
@@ -43,7 +44,9 @@ private theorem source_pole_bound {G : BaseData} {w : Fin G.m → ℚ}
   have hp : (2 * G.w0) * (poleX c : ℚ) ≤ (H : ℚ) := by linarith
   have hw0R : (0 : ℝ) < G.w0 := by exact_mod_cast G.w0_pos
   apply (le_div_iff₀ (by positivity : (0 : ℝ) < 2 * (G.w0 : ℝ))).2
-  exact_mod_cast (mul_comm _ _ ▸ hp : (poleX c : ℚ) * (2 * G.w0) ≤ (H : ℚ))
+  have hp' : (poleX c : ℚ) * (2 * G.w0) ≤ (H : ℚ) := by
+    simpa only [mul_comm (poleX c : ℚ)] using hp
+  exact_mod_cast hp'
 
 private theorem row_taylor_bound {G : BaseData} {w : Fin G.m → ℚ}
     (hw : ∀ i, 0 < w i) {H : ℕ} (r : Row G w H) :
@@ -251,7 +254,7 @@ theorem map_clearedMinor_det (A B a : ℤ) (d : ℕ) {G : BaseData}
     Finset.prod_comm (f := fun r i => D i ^ alpha (sel r) i), ← Finset.prod_div_distrib]
   apply Finset.prod_congr rfl
   intro i _
-  simp only [← pow_sum]
+  simp only [Finset.prod_pow_eq_pow_sum]
   exact (pow_sub₀ _ (hD i) (sum_beta_le_sum_alpha A B a S T
     (fun r : R => orderCast d (λj r.1)) p q taylor
     (fun r => poleX (sel r)) (fun r => poleT (sel r)) beta (fun r => alpha (sel r)) hdet i)).symm

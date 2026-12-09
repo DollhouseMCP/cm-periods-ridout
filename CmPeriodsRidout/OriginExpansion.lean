@@ -1,4 +1,4 @@
-import CmPeriodsRidout.OriginEntry
+import CmPeriodsRidout.Binomial
 import CmPeriodsRidout.Determinant
 
 noncomputable section
@@ -38,19 +38,24 @@ private theorem logCoeff_scale {m : ℕ} {R : Type*} [CommRing R] (P : Polynomia
     (G : Fin m → Polynomial R) (base : R) (s : ℕ) (n β τ : Fin m → ℕ) :
     logCoeff P (fun i => C (base ^ n i) * G i) s β τ =
       base ^ exponent n β τ * logCoeff P G s β τ := by
-  unfold logCoeff exponent
-  simp only [mul_pow, ← map_pow, ← pow_mul, show ∀ x y z : Polynomial R, x * (y * z) = y * (x * z) by
-    intros; ring, Finset.prod_mul_distrib, ← map_prod, Finset.prod_pow_eq_pow_sum]
-  rw [show P * (C (base ^ ∑ i, n i * (τ i - β i)) * _) =
-    C (base ^ ∑ i, n i * (τ i - β i)) * (P * _) by ring, coeff_C_mul]
+  have hfac (i : Fin m) : C ((τ i).choose (β i) : R) *
+      (C (base ^ n i) * G i) ^ (τ i - β i) =
+      C (base ^ (n i * (τ i - β i))) * (C ((τ i).choose (β i) : R) * G i ^ (τ i - β i)) := by
+    rw [mul_pow, ← map_pow, ← pow_mul]
+    ring
+  simp only [logCoeff, hfac, Finset.prod_mul_distrib, ← map_prod, Finset.prod_pow_eq_pow_sum]
+  rw [mul_left_comm, coeff_C_mul]
+  rfl
 
 private theorem centerCoeff_scale {m : ℕ} {R : Type*} [CommRing R] (z : Fin m → R)
     (base : R) (n β τ : Fin m → ℕ) :
     centerCoeff (fun i => base ^ n i * z i) β τ =
       base ^ exponent n β τ * centerCoeff z β τ := by
-  simp only [centerCoeff, exponent, mul_pow, ← pow_mul,
-    show ∀ x y z : R, x * (y * z) = y * (x * z) by intros; ring,
-    Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
+  have hfac (i : Fin m) : ((τ i).choose (β i) : R) * (base ^ n i * z i) ^ (τ i - β i) =
+      base ^ (n i * (τ i - β i)) * (((τ i).choose (β i) : R) * z i ^ (τ i - β i)) := by
+    rw [mul_pow, ← pow_mul]
+    ring
+  simp only [centerCoeff, exponent, hfac, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
 
 /-- Select log factors in the exact cleared entry to extract denominator powers. -/
 theorem clearedEntry_denominator {m : ℕ} {R : Type*} [CommRing R]
@@ -82,7 +87,8 @@ theorem clearedEntry_numerator {m : ℕ} {R : Type*} [CommRing R]
   rw [hswap, clearedEntry_split]
   apply Finset.sum_congr rfl
   intro τ _
-  simp only [← map_pow, ← map_mul, ← map_prod, mul_left_comm P, ← mul_assoc, coeff_C_mul]
+  simp only [← map_pow, ← map_mul, ← map_prod]
+  rw [mul_comm P (C _), mul_assoc, coeff_C_mul]
   rw [← centerCoeff_scale]
   rfl
 

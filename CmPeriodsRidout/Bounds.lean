@@ -269,11 +269,14 @@ theorem fixed_base_exponent_eq_one {x : ℝ} {b : ℕ} (hb : 2 ≤ b)
     refine ⟨zero_lt_one, fun N => ⟨N, le_rfl, ⌊(b : ℝ) ^ N * x⌋, ?_⟩⟩
     have hq := pow_pos hbR N
     rw [Real.rpow_neg_one, ← one_div, lt_div_iff₀ hq]
-    rw [← abs_of_pos hq, ← abs_mul]
     have he : (x - (⌊(b : ℝ) ^ N * x⌋ : ℝ) / (b : ℝ) ^ N) * (b : ℝ) ^ N =
-        (b : ℝ) ^ N * x - (⌊(b : ℝ) ^ N * x⌋ : ℝ) := by field_simp <;> ring
-    rw [he, abs_of_nonneg (sub_nonneg.mpr (Int.floor_le _))]
-    linarith [Int.lt_floor_add_one ((b : ℝ) ^ N * x)]
+        (b : ℝ) ^ N * x - (⌊(b : ℝ) ^ N * x⌋ : ℝ) := by field_simp
+    calc
+      _ = |(x - (⌊(b : ℝ) ^ N * x⌋ : ℝ) / (b : ℝ) ^ N) * (b : ℝ) ^ N| := by
+        rw [abs_mul, abs_of_pos hq]
+      _ < _ := by
+        rw [he, abs_of_nonneg (sub_nonneg.mpr (Int.floor_le _))]
+        linarith [Int.lt_floor_add_one ((b : ℝ) ^ N * x)]
   have hUpper : (1 : ℝ) ∈ upperBounds A := by
     intro ν hν
     by_contra! hlt

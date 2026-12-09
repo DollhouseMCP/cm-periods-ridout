@@ -1,5 +1,4 @@
-import QuadraticPi.LemniscateDeterminant
-import QuadraticPi.LemniscateSquareParameters
+import OAI.NumberTheory.PiExponent.Polynomials.SimplexCounting
 
 noncomputable section
 
@@ -87,23 +86,5 @@ theorem assignment_weight_lower {I J : Type*} [Fintype I] [Fintype J]
   exact (show (1 - η) * (Fintype.card I : ℝ) * R ≤ _ by
     apply mul_le_mul_of_nonneg_right _ hR
     linarith only [hcR]).trans hs
-
-open LemniscateSquareParameters in
-theorem tendsto_dimension_label_ratio (A C : ℝ) (hA : 0 < A) (hC : 0 < C)
-    (hCA : C * A < 1) :
-    Tendsto (fun m : ℕ => 4 * ((m : ℝ) + 1) * (squareDimensionK C m : ℝ) * A ^ m)
-      atTop (𝓝 0) := by
-  have hr : 1 < (C * A)⁻¹ := (one_lt_inv₀ (mul_pos hC hA)).2 hCA
-  have ht : Tendsto (fun m : ℕ => 4 * (((m : ℝ) + 1) / ((C * A)⁻¹) ^ m))
-      atTop (𝓝 0) := by
-    simpa only [mul_zero] using (tendsto_nat_add_one_div_pow hr).const_mul (4 : ℝ)
-  apply squeeze_zero (fun m => by positivity) _ ht
-  intro m
-  rw [inv_pow, div_inv_eq_mul, mul_pow]
-  calc
-    _ ≤ 4 * ((m : ℝ) + 1) * C ^ m * A ^ m := by
-      gcongr
-      exact squareDimensionK_le C hC.le m
-    _ = _ := by ring
 
 end CmPeriodsRidout

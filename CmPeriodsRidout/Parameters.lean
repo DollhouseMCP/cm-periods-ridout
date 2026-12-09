@@ -1,6 +1,7 @@
 -- Adapted from the Apache-2.0 lemniscate-partly-smooth parameter argument.
 import CmPeriodsRidout.Labels
 import QuadraticPi.LemniscateExponentConditional
+import QuadraticPi.LemniscateSquareParameters
 
 noncomputable section
 
@@ -9,6 +10,24 @@ namespace CmPeriodsRidout
 open Filter QuadraticPi OAI.PiExponent SeparatedWeightPA
 open LemniscateDataConstruction LemniscateSquareParameters LemniscateExponentConditional
 open scoped BigOperators Topology
+
+open LemniscateSquareParameters in
+private theorem tendsto_dimension_label_ratio (A C : ℝ) (hA : 0 < A) (hC : 0 < C)
+    (hCA : C * A < 1) :
+    Tendsto (fun m : ℕ => 4 * ((m : ℝ) + 1) * (squareDimensionK C m : ℝ) * A ^ m)
+      atTop (𝓝 0) := by
+  have hr : 1 < (C * A)⁻¹ := (one_lt_inv₀ (mul_pos hC hA)).2 hCA
+  have ht : Tendsto (fun m : ℕ => 4 * (((m : ℝ) + 1) / ((C * A)⁻¹) ^ m))
+      atTop (𝓝 0) := by
+    simpa only [mul_zero] using (tendsto_nat_add_one_div_pow hr).const_mul (4 : ℝ)
+  apply squeeze_zero (fun m => by positivity) _ ht
+  intro m
+  rw [inv_pow, div_inv_eq_mul, mul_pow]
+  calc
+    _ ≤ 4 * ((m : ℝ) + 1) * C ^ m * A ^ m := by
+      gcongr
+      exact squareDimensionK_le C hC.le m
+    _ = _ := by ring
 
 /-- A single dimension satisfies both cheap-label margins and the scalar margins. -/
 theorem exists_scalarData_twoSided (nu cost : ℝ) (hnu : 2 < nu) (hcost : 0 ≤ cost) :

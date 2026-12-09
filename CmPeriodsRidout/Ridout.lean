@@ -43,9 +43,9 @@ private theorem minor_bounds_contradiction {ν U x θ μ a c e ρ y : ℝ}
       linarith only [hm0, hmul]
     linarith only [hupper, hlower, hcol, hmain]
 
+set_option maxHeartbeats 900000 in
 /-- A fixed valuation profile with effective exponent above two cannot occur
 at unbounded rational heights. The analytic exponent can be zero. -/
-set_option maxHeartbeats 900000 in
 theorem no_unbounded_twosided_profile
     (L : PeriodPair) (hL : 0 < (EllipticLatticeTheta.ratio L).im)
     (A B a : ℤ) (hg2 : L.g₂ = -4 * (A : ℂ)) (hg3 : L.g₃ = -4 * (B : ℂ))
@@ -94,7 +94,7 @@ theorem no_unbounded_twosided_profile
   have hbudget' : budget ≤ 1 / 4 := by
     dsimp only [budget, LemniscateParameterMargin.budget]
     linarith [min_le_left (1 : ℝ) gap]
-  obtain ⟨X, hX⟩ := exists_real_gt (max (0 : ℝ) ((U + b) / budget))
+  obtain ⟨X, hX⟩ := exists_gt (max (0 : ℝ) ((U + b) / budget))
   have hX0 : 0 < X := (le_max_left _ _).trans_lt hX
   have hWeight : (U + b) / X < budget := by
     apply (div_lt_iff₀ hX0).mpr

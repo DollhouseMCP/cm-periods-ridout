@@ -58,7 +58,7 @@ private theorem weighted_assignment_exponent {G : BaseData} {w : Fin G.m → ℚ
     ⌈(Fintype.card (Row G w H) : ℝ) * H *
       (u * (A * (1 - η) - rowMean (weights w) H beta) - u / wmin) / Real.log (base : ℝ)⌉₊ ≤
       ∑ r, exponent n (beta r) (τ (f r)) := by
-  letI := EllipticOriginQuarticMinorLower.row_nonempty G w hw H hH
+  let := EllipticOriginQuarticMinorLower.row_nonempty G w hw H hH
   let M : ℝ := Fintype.card (Row G w H)
   let μ := rowMean (weights w) H beta
   have hMH : 0 < M * H := mul_pos (by exact_mod_cast Fintype.card_pos)
@@ -223,7 +223,7 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
     have hs := Finset.sum_le_sum (fun r (_ : r ∈ Finset.univ) =>
       EllipticOriginQuarticMinorLower.source_additive_bound s.B w hw H (sel r))
     simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hM] at hs
-    letI := EllipticOriginQuarticMinorLower.row_nonempty s.B w hw H hH
+    let := EllipticOriginQuarticMinorLower.row_nonempty s.B w hw H hH
     have hMH : 0 < M * H := mul_pos (by rw [← hM]; exact_mod_cast Fintype.card_pos)
       (by exact_mod_cast hH)
     rw [← hμ, rowMean, hM]
@@ -248,7 +248,7 @@ theorem selected_minor_twosided_lower {ν cost : ℝ} (s : ScalarData ν cost)
   rw [Finset.sum_union hdisj, hsum, hsum] at hceil
   have hμ0 := (EllipticOriginQuarticMinorLower.row_mean_bounds s.B w hw H hH).1
   rw [hμ] at hμ0
-  letI := EllipticOriginQuarticMinorLower.row_nonempty s.B w hw H hH
+  let := EllipticOriginQuarticMinorLower.row_nonempty s.B w hw H hH
   have hMH : 0 < M * H := mul_pos (by rw [← hM]; exact_mod_cast Fintype.card_pos)
     (by exact_mod_cast hH)
   apply (le_div_iff₀ hMH).2

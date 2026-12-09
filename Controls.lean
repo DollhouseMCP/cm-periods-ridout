@@ -12,6 +12,10 @@ open scoped BigOperators
 #check EllipticCMCofinalMinors.cofinal_full_minors
 #check EllipticOriginQuarticLogDeterminant.det_fullSelectedMinor_eq_truncated
 #check EllipticOriginPaperUpper.same_minor_paper_upper
+#check EllipticDirectUpper.displaced_determinant_log_bound
+#check cheap_label_card
+#check cheap_numerator_label_card
+#check exists_scalarData_twoSided
 #check EllipticCMGridSpecialization.grid_displacement
 #check EllipticLatticeScale.mul_mem_scale_lattice
 #check EllipticCMThetaScale.simple_zero_scale_iff
