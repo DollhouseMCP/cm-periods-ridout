@@ -73,7 +73,7 @@ theorem map_originClearedEntry {m : ℕ} (A B a : ℤ) (d S : ℕ) (T : Fin m �
           (logLCM T i : ℂ) * orderCast d gridMultiplier * (p i : ℂ) := by
       unfold LemniscateArithmetic.center
       push_cast
-      field_simp <;> ring
+      field_simp
     rw [mul_add, ← map_mul, hconst]
     simp only [Nat.cast_mul, map_mul]
     ring
@@ -89,8 +89,10 @@ theorem map_originClearedEntry {m : ℕ} (A B a : ℤ) (d S : ℕ) (T : Fin m �
         C (((q i * logLCM T i : ℕ) : ℂ) ^ (α i - β i) * (α i).choose (β i)) *
           (C (LemniscateArithmetic.center (orderCast d gridMultiplier) (p i) (q i)) +
             logTrunc A B a (T i)) ^ (α i - β i) := by
-    simp only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_add, originCenter, map_C,
-      map_mul, map_natCast, map_intCast, hL, hshift, mul_pow, map_pow]
+    simp only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_add, Polynomial.map_C, originCenter,
+      (orderCast d).map_mul, _root_.map_natCast (orderCast d), _root_.map_intCast (orderCast d), hL]
+    rw [hshift i, mul_pow]
+    simp only [map_mul, map_pow]
     ring
   simp_rw [hfactor]
   rw [Finset.prod_mul_distrib, ← map_prod, mul_left_comm, coeff_C_mul, Finset.prod_mul_distrib, entry]
