@@ -1,6 +1,5 @@
 CM periods pilot local validation
-Status PARTIAL. The endpoint modules have built. The aggregate check and
-full kernel replay are pending.
+Status COMPLETE. Local validation completed on 2026-12-09.
 
 Source and toolchain
   arXiv 2610.31112v1 source SHA-256
@@ -88,9 +87,25 @@ An isolated Lean check of the pilot inputs passed with warnings as errors.
 It checked the Eisenstein action and discriminants, and the transport of
 the square lattice invariants and period under the scale 1/sqrt(2).
 
-The full local build, endpoint axiom reports, Controls.lean, and endpoint
-Nanoda replay are pending. The Lean builds and kernel commands ran under
-taskpolicy -b.
+Full project local Lean checks
+  lake build exit 0 (5,934 jobs).
+  Axioms.lean exit 0 with warningAsError=true.
+  check_lean_axioms.py verified all eight endpoints and exactly
+  [propext, Classical.choice, Quot.sound] for every endpoint.
+  Controls.lean exit 0 with warningAsError=true. It checked all eight
+  endpoint statements, both discriminants and integral charts, the
+  Eisenstein grid, and the upstream integration declarations.
+  guard_proof_sources.sh passed. The full vendor comparison and the
+  upstream manifest verifier confirmed 1,968 source and evidence files.
+  The Lean builds and kernel commands ran under taskpolicy -b.
+
+Full project local external kernel replay
+  Verified proof revision 20a76861a9a216847e3f5cba1dce1f9c3b1ee5a5
+  The export covers all eight endpoints listed in Axioms.lean.
+  lean4export exit 0
+  Export SHA-256 896cfd5b49a9c5b7edb236e694e9a22829a83de2e5579308f33976f41e06152c
+  Nanoda permits exactly [propext, Classical.choice, Quot.sound].
+  Nanoda checked 122,076 declarations with no errors and exited 0.
 
 Classical inputs carried explicitly by the endpoint statements
   An oriented full period lattice with the normalized Weierstrass invariants.

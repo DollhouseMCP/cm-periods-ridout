@@ -68,7 +68,10 @@ scripts/check_external_kernel.sh /path/to/lean4export /path/to/nanoda .lake/kern
 
 The workflow builds the pinned exporter and checker from source. It downloads
 the arXiv archive into the runner's workspace and leaves the generated export
-and fetched dependency on the runner. Project validation is in progress.
+and fetched dependency on the runner. The local build, statement controls,
+and source guard passed. Lean reported the three standard axioms for all
+eight audited endpoints. Nanoda independently checked 122,076 declarations.
+[Local validation receipt](validation/cm-periods-pilot-lean4.txt)
 
 ## Methods
 
