@@ -110,4 +110,22 @@ example
 example : ellipticKHalf = scaledLemniscatePeriod :=
   ellipticKHalf_eq_scaledLemniscatePeriod
 
+example : 0 < ellipticKHalf := by
+  rw [ellipticKHalf_eq_scaledLemniscatePeriod]
+  exact div_pos Lemniscate.Omega_pos (Real.sqrt_pos.mpr (by norm_num))
+
+example :
+    irrationalityExponent scaledLemniscatePeriod = 2 ∧
+      ReducedRidoutBound scaledLemniscatePeriod ∧ RidoutBound scaledLemniscatePeriod ∧
+      SUnitRidoutBound scaledLemniscatePeriod ∧
+      (∀ b : ℕ, 2 ≤ b →
+        FixedBaseLowerBound scaledLemniscatePeriod b ∧ fixedBaseExponent scaledLemniscatePeriod b = 1) :=
+  scaled_lemniscate_ridout_unconditional
+
+example :
+    irrationalityExponent ellipticKHalf = 2 ∧
+      ReducedRidoutBound ellipticKHalf ∧ RidoutBound ellipticKHalf ∧ SUnitRidoutBound ellipticKHalf ∧
+      (∀ b : ℕ, 2 ≤ b → FixedBaseLowerBound ellipticKHalf b ∧ fixedBaseExponent ellipticKHalf b = 1) :=
+  elliptic_k_ridout_unconditional
+
 end CmPeriodsRidout

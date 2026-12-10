@@ -23,8 +23,8 @@ geometry uses `ν` plus the sum of the numerator and denominator valuation rates
 
 ## Statements
 
-For each finite set of rational primes `S` and each `ε > 0`, Lean proves
-the following two-sided bound under the listed classical hypotheses.
+For each finite set of rational primes `S` and each `ε > 0`, the Ridout
+bound is
 
 ```text
 s_S(|p|) s_S(q) q^(-2-ε) < |x - p/q|.
@@ -33,9 +33,31 @@ s_S(|p|) s_S(q) q^(-2-ε) < |x - p/q|.
 Here `s_S` keeps the full powers of primes in `S`. The threshold is uniform
 in the written numerator and denominator, with `p ≠ 0`. The reduced statement
 uses `gcd(|p|,q) = 1`. When both integers are supported on `S`, the bound
-strengthens to `q^(-ε) < |x - p/q|`. For `q = c b^n` and `c ≤ q^δ`,
-the fixed-base statement gives `q^(-ν) < |x - p/q|` for `ν > 1 + δ`.
-The exponent on the denominators `b^n` is one.
+strengthens to `q^(-ε) < |x - p/q|`. For `b ≥ 2`, `q = c b^n`, `c ≥ 1`,
+and `c ≤ q^δ` with `0 ≤ δ ≤ 1`, the fixed-base statement gives
+`q^(-ν) < |x - p/q|` for `ν > 1 + δ`. The exponent on the denominators
+`b^n` is one in this convention.
+
+### Unconditional square periods
+
+- `ellipticKHalf_eq_scaledLemniscatePeriod` proves `K(1/√2) = Ω/√2`
+  by the substitution `s = √2 t / √(1+t²)` in Legendre’s integral.
+  [Legendre’s integral definition](https://dlmf.nist.gov/19.2)
+- `scaled_lemniscate_ridout_unconditional` and `elliptic_k_ridout_unconditional`
+  prove the bounds for `Ω/√2` and `K(1/√2)`, respectively. Each theorem
+  gives the reduced, unreduced, S-unit and fixed-base statements and
+  ordinary irrationality exponent two.
+
+The pinned declarations `omegaPair_g₂_eq_four` and `omega_g₃_eq_zero`
+identify the invariants of the square basis `(Ω, iΩ)`. The first basis
+vector supplies period membership, and multiplication by `i` acts on
+integral coordinates as `(m, n) ↦ (-n, m)`. For the full-lattice
+theta multiplier, the derivative at zero is evaluated by pairing the shifted
+Jacobi terms at `-k` and `k+1`. After normalization, the leading term is `-1`
+and the tail has norm at most `3/5`. The existing scaling proof then uses the
+model `y² = x³ − 4x` with chart abscissa `a = 1`, where `y² = -3`.
+
+### Conditional endpoints
 
 - `paper_period_ridout` has the same classical inputs as the source article's
   normalized rational Weierstrass theorem.
@@ -45,11 +67,9 @@ The exponent on the denominators `b^n` is one.
   action, the real period and theta simplicity.
 - `scaled_lemniscate_ridout` transports the supplied square lattice for
   `y² = x³ − x` by `1/√2` to the integral model `y² = x³ − 4x`.
-  The statement includes ordinary irrationality exponent two.
-  `elliptic_k_ridout` uses the integral definition of `K(1/√2)`.
-  `ellipticKHalf_eq_scaledLemniscatePeriod` formalizes the substitution
-  `s = √2 t / √(1+t²)` giving `K(1/√2) = Ω/√2`.
-  [Legendre’s integral definition](https://dlmf.nist.gov/19.2)
+  `elliptic_k_ridout` uses the same supplied lattice data for `K(1/√2)`.
+- `integral_period_ridout_reduced`, `integral_period_ridout` and
+  `no_unbounded_twosided_profile` take explicit integral-model and lattice data.
 
 ## Verification
 
@@ -68,9 +88,9 @@ scripts/check_external_kernel.sh /path/to/lean4export /path/to/nanoda .lake/kern
 
 The workflow builds the pinned exporter and checker from source. It downloads
 the arXiv archive into the runner's workspace and leaves the generated export
-and fetched dependency on the runner. The local build, statement controls,
-and source guard passed. Lean reported the three standard axioms for all
-eight audited endpoints. Nanoda independently checked 122,076 declarations.
+and fetched dependency on the runner. The axiom check and independent replay
+cover the ten endpoints listed in `Axioms.lean`. For the original eight
+endpoints, Nanoda checked 122,076 declarations.
 [Local validation receipt](validation/cm-periods-pilot-lean4.txt)
 
 ## Methods
