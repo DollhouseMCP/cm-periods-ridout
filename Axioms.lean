@@ -23,5 +23,11 @@ set_option warningAsError true
 #check CmPeriodsRidout.elliptic_k_ridout
 #print axioms CmPeriodsRidout.elliptic_k_ridout
 
+#check CmPeriodsRidout.scaled_lemniscate_ridout_unconditional
+#print axioms CmPeriodsRidout.scaled_lemniscate_ridout_unconditional
+
+#check CmPeriodsRidout.elliptic_k_ridout_unconditional
+#print axioms CmPeriodsRidout.elliptic_k_ridout_unconditional
+
 #check CmPeriodsRidout.ellipticKHalf_eq_scaledLemniscatePeriod
 #print axioms CmPeriodsRidout.ellipticKHalf_eq_scaledLemniscatePeriod

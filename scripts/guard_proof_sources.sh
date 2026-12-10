@@ -14,7 +14,7 @@ if [[ -n "$(git ls-files -- vendor/ .lake/)" || -n "$(git log --all --format=%H 
   exit 1
 fi
 
-if grep -rEn '(^|[^[:alnum:]_])(sorry|admit|axiom|native_decide|implemented_by|unsafe|sorryAx|trustCompiler|extern)([^[:alnum:]_]|$)' \
+if grep -rEn '(^|[^[:alnum:]_])(sorry|admit|axiom|native_decide|implemented_by|unsafe|sorryAx|trustCompiler|extern|partial|opaque|debug\.skipKernelTC)([^[:alnum:]_]|$)' \
     CmPeriodsRidout CmPeriodsRidout.lean Axioms.lean Controls.lean; then
   echo "Disallowed proof source token" >&2
   exit 1
