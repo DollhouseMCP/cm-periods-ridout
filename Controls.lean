@@ -128,4 +128,13 @@ example :
       (∀ b : ℕ, 2 ≤ b → FixedBaseLowerBound ellipticKHalf b ∧ fixedBaseExponent ellipticKHalf b = 1) :=
   elliptic_k_ridout_unconditional
 
+example : 0 < omega3 :=
+  omega3_pos
+
+example :
+    irrationalityExponent omega3 = 2 ∧
+      ReducedRidoutBound omega3 ∧ RidoutBound omega3 ∧ SUnitRidoutBound omega3 ∧
+      (∀ b : ℕ, 2 ≤ b → FixedBaseLowerBound omega3 b ∧ fixedBaseExponent omega3 b = 1) :=
+  @omega3_ridout_unconditional
+
 end CmPeriodsRidout

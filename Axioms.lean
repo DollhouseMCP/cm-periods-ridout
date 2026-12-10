@@ -31,3 +31,6 @@ set_option warningAsError true
 
 #check CmPeriodsRidout.ellipticKHalf_eq_scaledLemniscatePeriod
 #print axioms CmPeriodsRidout.ellipticKHalf_eq_scaledLemniscatePeriod
+
+#check CmPeriodsRidout.omega3_ridout_unconditional
+#print axioms CmPeriodsRidout.omega3_ridout_unconditional
