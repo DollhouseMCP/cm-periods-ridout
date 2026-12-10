@@ -38,7 +38,7 @@ and `c ≤ q^δ` with `0 ≤ δ ≤ 1`, the fixed-base statement gives
 `q^(-ν) < |x - p/q|` for `ν > 1 + δ`. The exponent on the denominators
 `b^n` is one in this convention.
 
-### Unconditional square periods
+### Unconditional endpoints
 
 - `ellipticKHalf_eq_scaledLemniscatePeriod` proves `K(1/√2) = Ω/√2`
   by the substitution `s = √2 t / √(1+t²)` in Legendre’s integral.
@@ -47,6 +47,9 @@ and `c ≤ q^δ` with `0 ≤ δ ≤ 1`, the fixed-base statement gives
   prove the bounds for `Ω/√2` and `K(1/√2)`, respectively. Each theorem
   gives the reduced, unreduced, S-unit and fixed-base statements and
   ordinary irrationality exponent two.
+- `omega3_ridout_unconditional` proves those bounds and ordinary
+  irrationality exponent two for the positive equianharmonic period of
+  `y² = x³ + 1`.
 
 The pinned declarations `omegaPair_g₂_eq_four` and `omega_g₃_eq_zero`
 identify the invariants of the square basis `(Ω, iΩ)`. The first basis
@@ -56,6 +59,12 @@ theta multiplier, the derivative at zero is evaluated by pairing the shifted
 Jacobi terms at `-k` and `k+1`. After normalization, the leading term is `-1`
 and the tail has norm at most `3/5`. The existing scaling proof then uses the
 model `y² = x³ − 4x` with chart abscissa `a = 1`, where `y² = -3`.
+
+For the equianharmonic period, a direct bound on the Eisenstein sum
+allows the hexagonal basis to be rotated and scaled to `g₂ = 0` and
+`g₃ = -4`. The shifted theta estimate applies to this basis as well.
+Changing variables along the real Weierstrass branch identifies its
+positive real period with the defining integral for `omega3`.
 
 ### Conditional endpoints
 
@@ -89,7 +98,7 @@ scripts/check_external_kernel.sh /path/to/lean4export /path/to/nanoda .lake/kern
 The workflow builds the pinned exporter and checker from source. It downloads
 the arXiv archive into the runner's workspace and leaves the generated export
 and fetched dependency on the runner. The axiom check and independent replay
-cover the ten endpoints listed in `Axioms.lean`. For the original eight
+target the eleven endpoints listed in `Axioms.lean`. For the original eight
 endpoints, Nanoda checked 122,076 declarations.
 [Local validation receipt](validation/cm-periods-pilot-lean4.txt)
 
