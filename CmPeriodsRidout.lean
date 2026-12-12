@@ -1,2 +1,4 @@
 import CmPeriodsRidout.SquareLattice
 import CmPeriodsRidout.HexagonalLattice
+import CmPeriodsRidout.SqrtTwoRectangle
+import CmPeriodsRidout.CurvePeriods

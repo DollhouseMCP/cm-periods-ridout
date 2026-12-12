@@ -80,6 +80,45 @@ positive real period with the defining integral for `omega3`.
 - `integral_period_ridout_reduced`, `integral_period_ridout` and
   `no_unbounded_twosided_profile` take explicit integral-model and lattice data.
 
+### Integrating the invariant differential
+
+The bridge uses `CmPeriodsRidout.CurveBridge`. For a complex Weierstrass
+equation `W`, `Curve W` consists of its affine solutions and the point at
+infinity. Its topology is independent of any period pair. The only inputs
+to `Normalized W L` are the two invariant identities after completing the
+square and removing the quadratic term.
+
+1. `covering`, `lift_existsUnique` and `loop_displacements` give the
+   topological result. At every base point, the displacements of lifts of
+   loops fill the entire lattice. The proof uses the differential equation
+   for ℘ to separate fibers and Liouville's theorem to prove surjectivity.
+2. `pullback_omega` evaluates the invariant differential on every tangent
+   vector upstairs. In coordinates it is dx/(2y + a₁x + a₃). At a zero
+   of that denominator we use dy/(3x² + 2a₂x + a₄ − a₁y), and at infinity
+   we use d(−x/y). The Laurent expansions give derivative one there.
+
+Paths are continuous maps from ℝ, traversed on [0,1]. They may be extended
+constantly beyond the endpoints. `Admissible` permits finite subdivisions
+into arcs differentiable in curve coordinates on their interiors with
+integrable differential density. Neither the density nor admissibility
+uses a lift. The local inverse theorem gives the lift derivative, so
+`integral_eq_displacement` applies to any lift and `periods_eq_lattice`
+identifies the period group of the curve.
+
+For the first check, `Rectangle.pair` has generators s and i√2 s for any
+positive real s. The curve is y² = x³ − (g₂/4)x − g₃/4 for these lattice
+sums. The real loop `Rectangle.once` is the projection of t ↦ ts.
+`Rectangle.primitive_real_period` proves its integral is s and is the least
+positive real period. `Rectangle.conjugate_double` identifies both halves
+of the loop followed by its conjugate and gives its integral as 2s.
+
+`paper_cycle_ridout` uses a closed cycle on the original rational equation
+over ℂ with the specified differential rω. It supplies the period membership
+for `paper_period_ridout`. The normalized pair, CM action, orientation and
+theta hypotheses remain inputs to that arithmetic application. Existence
+of a normalized pair starting solely from a rational equation is outside
+this result.
+
 ## Verification
 
 On macOS, run the heavy steps in background mode.
@@ -90,6 +129,7 @@ taskpolicy -b lake exe cache get
 taskpolicy -b lake build
 taskpolicy -b lake env lean -DwarningAsError=true Axioms.lean > /tmp/cm-periods-axioms.log
 python3 scripts/check_lean_axioms.py /tmp/cm-periods-axioms.log
+taskpolicy -b lake env lean -DwarningAsError=true BridgeAxioms.lean
 taskpolicy -b lake env lean -DwarningAsError=true Controls.lean
 scripts/guard_proof_sources.sh
 scripts/check_external_kernel.sh /path/to/lean4export /path/to/nanoda .lake/kernel-audit
